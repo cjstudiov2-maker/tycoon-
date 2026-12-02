@@ -44,6 +44,8 @@ header{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}
 /* chips */
 .chips{display:flex;gap:8px;padding:0 12px 10px;overflow-x:auto;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+.chip.locked{opacity:.45;filter:grayscale(.8)}
+#gtabs .chip{flex:1;justify-content:center;padding:9px 6px}
 .chip{flex:none;display:flex;align-items:center;gap:6px;padding:9px 14px;min-height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--mute);font-weight:700;font-size:.85rem}
 .chip.on{color:#fff;background:var(--grad-btn);border-color:#4b9bff;box-shadow:0 0 14px #1d6fe066}
 
@@ -60,6 +62,7 @@ h3{margin:0;font-size:1.05rem;font-weight:800}
   background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 6px 14px #000a,inset 0 0 0 1px #ffffff22}
 .phone i{display:block;width:100%;height:100%;border-radius:10px;background:linear-gradient(150deg,var(--s1),var(--s2) 60%,#05101f)}
 .phone:before{content:"";position:absolute;left:7px;top:7px;width:17px;height:17px;border-radius:6px;background:#0a0f18;box-shadow:inset 0 0 0 2px #ffffff22;z-index:1}
+.phone.gear:before{display:none}.phone.gear i{display:flex;align-items:center;justify-content:center;font-size:2.2rem}
 .phone.lock{filter:grayscale(1) brightness(.5)}
 .phone.fold{width:76px}
 .phone.fold i{background:linear-gradient(90deg,var(--s1),var(--s2) 49%,#000 49.5%,#000 50.5%,var(--s2) 51%,var(--s1))}
@@ -111,7 +114,7 @@ nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
 nav button svg{font-size:1.6rem}
 nav button.on{color:#fff;background:linear-gradient(180deg,#123a6e,#0b2547);border-color:var(--cyan);box-shadow:0 0 14px #22b8f055}
 nav button.on svg{color:var(--cyan)}
-#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#000d;border:1px solid var(--line);padding:8px 16px;border-radius:20px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%}
+#toast{text-align:center;position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#000d;border:1px solid var(--line);padding:8px 16px;border-radius:20px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%}
 #toast.show{opacity:1}
 @media(max-width:380px){.prices{min-width:84px}.spec{font-size:.62rem}.amount{font-size:1.9rem}}
 </style>
@@ -130,6 +133,7 @@ nav button.on svg{color:var(--cyan)}
   <div class="grow"><div class="amount" id="money">$500</div><div class="cashsub">Cash Balance <span class="up" id="rep"></span></div></div>
   <div class="wallet"><svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="16.5" cy="13.5" r="1.2"/></svg></div>
 </section>
+<div class="chips" id="gtabs"></div>
 <div class="chips" id="chips"></div>
 <main id="main"></main>
 <nav id="nav"></nav>
@@ -145,7 +149,38 @@ const PHONES = [
   {id:'pro',   name:'Pro Smartphone',  cat:'premium', tagline:'Premium Flagship', specs:['256GB','Pro Chip','Titanium Build'], c:['#5a6a88','#1e2a44'], s:['#0a2a7a','#3a7bff'], cost:400, price:620,  unlock:1},
   {id:'fold',  name:'Foldable X',      cat:'premium', tagline:'Premium Foldable', specs:['512GB','Snapdragon','120Hz Display'],c:['#4a4a52','#1a1a20'], s:['#2b1a6b','#8a5cff'], cost:900, price:1400, unlock:2, fold:true}
 ];
-const CATS = [['all','All Phones','<path d="M6 8h12l-1 12H7L6 8zM9 8a3 3 0 0 1 6 0"/>'],['premium','Premium','<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'],['mid','Mid-Range','<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'],['budget','Budget','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>']];
+const HEADPHONES = [
+  {id:'wired',  kind:'audio', emoji:'🎧', name:'Wired Earbuds',  cat:'budget',  tagline:'Budget Basics',     specs:['3.5mm','Mic','Tangle-free'],           c:['#7b8494','#3a404c'], s:['#1b2a40','#2d4a6b'], cost:8,    price:14},
+  {id:'btbuds', kind:'audio', emoji:'🎧', name:'Bluetooth Buds', cat:'budget',  tagline:'Budget Wireless',   specs:['BT 5.0','20h Battery','Case'],         c:['#7a8ea8','#33445c'], s:['#12304f','#2a6aa8'], cost:35,   price:58},
+  {id:'sport',  kind:'audio', emoji:'🎧', name:'Sport Neckband', cat:'mid',     tagline:'Mid-Range Active',  specs:['IPX5','30h Battery','Bass+'],          c:['#5fa89a','#2a4f48'], s:['#0b3b46','#19b3a6'], cost:70,   price:115},
+  {id:'anc',    kind:'audio', emoji:'🎧', name:'ANC Over-Ear',   cat:'mid',     tagline:'Mid-Range Comfort', specs:['Active ANC','40h Battery','Foldable'], c:['#6a6fa8','#2b2f58'], s:['#1a1f5c','#5a63e8'], cost:180,  price:290},
+  {id:'studio', kind:'audio', emoji:'🎧', name:'Studio Pro',     cat:'premium', tagline:'Premium Studio',    specs:['Hi-Res','Planar Driver','Leather'],    c:['#8a6a4a','#3a2a1a'], s:['#3a2208','#d08a2a'], cost:450,  price:700},
+  {id:'audio',  kind:'audio', emoji:'🎧', name:'Audiophile Max', cat:'premium', tagline:'High-End Flagship', specs:['Lossless','Spatial Audio','Titanium'], c:['#4a4a52','#1a1a20'], s:['#2b1a6b','#8a5cff'], cost:1100, price:1700}
+];
+const TABLETS = [
+  {id:'kidtab', emoji:'📋', name:'Kids Tab',  cat:'budget',  tagline:'Budget Starter',   specs:['32GB','8" Screen','Rugged Case'],     c:['#d0708a','#6a2a3e'], s:['#4a1530','#e0568a'], cost:90,   price:150},
+  {id:'litetab',emoji:'📋', name:'Lite Tab',  cat:'budget',  tagline:'Budget Everyday',  specs:['64GB','10" Screen','Dual Speakers'],  c:['#7a8ea8','#33445c'], s:['#12304f','#2a6aa8'], cost:200,  price:330},
+  {id:'airtab', emoji:'📋', name:'Air Tab',   cat:'mid',     tagline:'Mid-Range Slim',   specs:['128GB','11" OLED','Stylus'],          c:['#5fa89a','#2a4f48'], s:['#0b3b46','#19b3a6'], cost:480,  price:780},
+  {id:'protab', emoji:'📋', name:'Pro Tab',   cat:'premium', tagline:'Premium Powerhouse',specs:['512GB','12.9" Mini-LED','Keyboard'], c:['#5a6a88','#1e2a44'], s:['#0a2a7a','#3a7bff'], cost:1000, price:1600}
+];
+const LAPTOPS = [
+  {id:'netbook',emoji:'💻', name:'Netbook Go',      cat:'budget',  tagline:'Budget Portable',   specs:['128GB','11" HD','8h Battery'],       c:['#7b8494','#3a404c'], s:['#1b2a40','#2d4a6b'], cost:250,  price:400},
+  {id:'everyday',emoji:'💻',name:'Everyday Laptop', cat:'mid',     tagline:'Mid-Range Workhorse',specs:['512GB SSD','15" FHD','16GB RAM'],   c:['#6a6fa8','#2b2f58'], s:['#1a1f5c','#5a63e8'], cost:550,  price:880},
+  {id:'creator',emoji:'💻', name:'Creator Pro',     cat:'premium', tagline:'Premium Creator',   specs:['1TB SSD','16" 4K','Pro GPU'],        c:['#8a8f98','#3b3f47'], s:['#0a2a7a','#3a7bff'], cost:1300, price:2050},
+  {id:'gaming', emoji:'💻', name:'Gaming Beast',    cat:'premium', tagline:'Premium Gaming',    specs:['2TB SSD','240Hz','RTX Graphics'],    c:['#4a4a52','#1a1a20'], s:['#5a0a2a','#ff3a6a'], cost:2200, price:3500}
+];
+/* Categories shown as tabs. A group unlocks at store level `shop`; that upgrade needs every item of the previous group at Lv.10. */
+const GROUPS = [
+  {id:'phones',     name:'Phones',     items:PHONES,     shop:1},
+  {id:'headphones', name:'Headphones', items:HEADPHONES, shop:2},
+  {id:'tablets',    name:'Tablets',    items:TABLETS,    shop:3},
+  {id:'laptops',    name:'Laptops',    items:LAPTOPS,    shop:4}
+];
+GROUPS.forEach(g=>g.items.forEach(i=>i.grp=g.id));
+const ITEMS = GROUPS.flatMap(g=>g.items);
+const SHOP_COSTS = {2:25000, 3:100000, 4:400000};
+const REQ_ITEM_LEVEL = 10;
+const CATS = [['all','All','<path d="M6 8h12l-1 12H7L6 8zM9 8a3 3 0 0 1 6 0"/>'],['premium','Premium','<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'],['mid','Mid-Range','<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'],['budget','Budget','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>']];
 const UPGRADES = [
   {id:'storage',  name:'Storage Space', emoji:'📦', desc:'+10 max stock per phone', base:150, mult:1.6, max:20},
   {id:'marketing',name:'Marketing',     emoji:'📣', desc:'More customers visit', base:200, mult:1.8, max:15},
@@ -157,7 +192,7 @@ const SAVE_KEY = 'phoneTycoonSave_v1';
 const TICK_MS = 3000;
 
 /* ===== State ===== */
-const fresh = () => ({v:1, money:500, day:1, stock:{}, up:{}, lv:{}, auto:{}, sold:0, earned:0, market:{}, log:[], t:Date.now()});
+const fresh = () => ({v:1, money:500, day:1, stock:{}, up:{}, lv:{}, auto:{}, shop:1, sold:0, earned:0, market:{}, log:[], t:Date.now()});
 let S = load();
 
 function load(){
@@ -173,7 +208,20 @@ function save(){ S.t = Date.now(); try{localStorage.setItem(SAVE_KEY, JSON.strin
 const lvl = id => S.up[id] || 0;
 const BASE_STOCK = 100, AUTO_LEVEL = 10, AUTO_BATCH = 5;
 const stockMax = () => BASE_STOCK + lvl('storage') * 10;
-const unlocked = () => PHONES.filter(p=>p.unlock <= tier());
+const shopLevel = () => S.shop || 1;
+const grpOf = id => GROUPS.find(g=>g.id===id);
+const grpUnlocked = g => shopLevel() >= g.shop;
+const isUnlocked = p => grpUnlocked(grpOf(p.grp)) && (p.unlock||0) <= tier();
+const unlocked = () => ITEMS.filter(isUnlocked);
+const shopMissing = n => {
+  const prev = GROUPS[n-2];
+  return prev.items.filter(p=>pLvl(p.id) < REQ_ITEM_LEVEL).map(p=>p.name+' Lv.'+REQ_ITEM_LEVEL+(isUnlocked(p)?'':' (unlock it first)'));
+};
+const lockMsg = g => {
+  const n = g.shop, prev = GROUPS[n-2];
+  if(shopLevel() < n-1) return `🔒 ${g.name} locked: unlock ${prev.name} first.`;
+  return `🔒 ${g.name} locked: get all ${prev.name} to Lv.${REQ_ITEM_LEVEL} and buy Store Upgrade Level ${n} (${fmt(SHOP_COSTS[n])}) in the Upgrades tab.`;
+};
 const capacity = () => stockMax() * unlocked().length;
 const used = () => Object.values(S.stock).reduce((a,b)=>a+b,0);
 const pLvl = id => S.lv[id] || 1;
@@ -190,14 +238,14 @@ const fmt = n => '$' + Math.round(n).toLocaleString();
 
 /* ===== Actions ===== */
 function buy(id, qty){
-  const p = PHONES.find(x=>x.id===id), c = buyCost(p);
+  const p = ITEMS.find(x=>x.id===id), c = buyCost(p);
   qty = Math.min(qty, stockMax()-(S.stock[id]||0), Math.floor(S.money/c));
   if(qty<=0) return toast(S.money<c ? 'Not enough money' : 'Stock full for this phone!');
   S.money -= c*qty; S.stock[id] = (S.stock[id]||0)+qty;
   render(); save();
 }
 function sell(id, qty){
-  const p = PHONES.find(x=>x.id===id), have = S.stock[id]||0;
+  const p = ITEMS.find(x=>x.id===id), have = S.stock[id]||0;
   qty = Math.min(qty, have);
   if(qty<=0) return toast('None in stock');
   const gain = sellPrice(p)*qty;
@@ -205,17 +253,26 @@ function sell(id, qty){
   render(); save();
 }
 function levelUp(id){
-  const p = PHONES.find(x=>x.id===id), c = levelCost(p);
+  const p = ITEMS.find(x=>x.id===id), c = levelCost(p);
   if(S.money<c) return toast('Not enough money');
   S.money -= c; S.lv[id] = pLvl(id)+1;
   addLog(p.name+' reached Lv.'+pLvl(id));
   render(); save();
 }
 function buyAuto(id){
-  const p = PHONES.find(x=>x.id===id), c = autoCost(p);
+  const p = ITEMS.find(x=>x.id===id), c = autoCost(p);
   if(pLvl(id)<AUTO_LEVEL || S.auto[id] || S.money<c) return toast('Not enough money');
   S.money -= c; S.auto[id] = true;
   addLog('Auto Stock enabled for '+p.name);
+  render(); save();
+}
+function upgradeShop(){
+  const n = shopLevel()+1;
+  if(n>4 || shopMissing(n).length || S.money<SHOP_COSTS[n]) return toast('Requirements not met');
+  S.money -= SHOP_COSTS[n]; S.shop = n;
+  const g = GROUPS[n-1];
+  addLog('Store Level '+n+': '+g.name+' unlocked!');
+  toast('Store Level '+n+'! '+g.name+' unlocked');
   render(); save();
 }
 function upgrade(id){
@@ -234,8 +291,8 @@ function tick(){
     const m = marketMult(p.id) * (0.9 + Math.random()*0.2);
     S.market[p.id] = Math.min(1.4, Math.max(0.7, m + (1-m)*0.15));
   });
-  PHONES.forEach(p=>{
-    if(!S.auto[p.id] || p.unlock > tier()) return;
+  ITEMS.forEach(p=>{
+    if(!S.auto[p.id] || !isUnlocked(p)) return;
     const c = buyCost(p);
     const q = Math.min(AUTO_BATCH, stockMax()-(S.stock[p.id]||0), Math.floor(S.money/c));
     if(q>0){ S.money -= c*q; S.stock[p.id] = (S.stock[p.id]||0)+q; }
@@ -245,32 +302,30 @@ function tick(){
   while(n-- > 0 && ids.length){
     const id = ids[Math.floor(Math.random()*ids.length)];
     if(!S.stock[id]) continue;
-    const p = PHONES.find(x=>x.id===id);
+    const p = ITEMS.find(x=>x.id===id);
     // customers pay a haggled price: 85%-100% of list
     const price = Math.round(sellPrice(p) * (0.85 + Math.random()*0.15));
     S.stock[id]--; S.money += price; S.earned += price; S.sold++; sales++; gain += price;
   }
-  if(sales) addLog('Day '+S.day+': sold '+sales+' phone'+(sales>1?'s':'')+' for '+fmt(gain));
+  if(sales) addLog('Day '+S.day+': sold '+sales+' item'+(sales>1?'s':'')+' for '+fmt(gain));
   render(); save();
 }
 
 /* ===== UI ===== */
-let tab = 'shop', filter = 'all';
+let tab = 'shop', filter = 'all', group = 'phones';
 const ico = d => `<svg viewBox="0 0 24 24">${d}</svg>`;
 const TABS = [
   ['shop','SHOP',ico('<path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9a3 3 0 0 0 5.3 2A3 3 0 0 0 12 12a3 3 0 0 0 2.7-1A3 3 0 0 0 20 9M10 20v-5h4v5"/>')],
   ['upgrades','UPGRADES',ico('<path d="M5 19c0-5 4-11 14-14 0 10-6 14-11 14M5 19l-1 2 2-1M9 15l-3-1 2-3M9 15l1 3 3-2"/><circle cx="15" cy="9" r="1.2"/>')],
   ['stats','STATS',ico('<path d="M5 20v-6M11 20V8M17 20V4"/>')]
 ];
-const phoneArt = (p, locked) => `<div class="phone ${p.fold?'fold':''} ${locked?'lock':''}" style="--c1:${p.c[0]};--c2:${p.c[1]};--s1:${p.s[0]};--s2:${p.s[1]}"><i></i></div>`;
+const phoneArt = (p, locked) => p.grp!=='phones' ? `<div class="phone gear ${locked?'lock':''}" style="--c1:${p.c[0]};--c2:${p.c[1]};--s1:${p.s[0]};--s2:${p.s[1]}"><i>${p.emoji}</i></div>` : `<div class="phone ${p.fold?'fold':''} ${locked?'lock':''}" style="--c1:${p.c[0]};--c2:${p.c[1]};--s1:${p.s[0]};--s2:${p.s[1]}"><i></i></div>`;
 
-const views = {
-  shop(){
-    let h = '';
-    PHONES.filter(p=>filter==='all'||p.cat===filter).forEach(p=>{
-      if(p.unlock > tier()){
-        h += `<div class="card row">${phoneArt(p,true)}<div class="grow"><h3>🔒 ${p.name}</h3><div class="mute">Needs Shop Display Lv.${p.unlock}</div></div></div>`;
-        return;
+const itemCard = p => {
+  let h = '';
+      if(!isUnlocked(p)){
+        h += `<div class="card row">${phoneArt(p,true)}<div class="grow"><h3>🔒 ${p.name}</h3><div class="mute">${grpUnlocked(grpOf(p.grp)) ? 'Needs Shop Display Lv.'+p.unlock : 'Needs Store Upgrade Level '+grpOf(p.grp).shop}</div></div></div>`;
+        return h;
       }
       const c = buyCost(p), s = sellPrice(p), have = S.stock[p.id]||0, m = marketMult(p.id);
       const trend = m>1.03 ? ' <span class="up">▲</span>' : m<0.97 ? ' <span class="down">▼</span>' : '';
@@ -294,14 +349,28 @@ const views = {
             : pLvl(p.id)>=AUTO_LEVEL ? `<button class="max" onclick="buyAuto('${p.id}')" ${S.money<autoCost(p)?'disabled':''}>AUTO STOCK ${fmt(autoCost(p))}</button>`
             : `<button class="max" disabled>AUTO @ Lv.${AUTO_LEVEL}</button>`}
         </div></div>`;
-    });
+  return h;
+};
+
+const shopCard = () => {
+  const lv = shopLevel(), n = lv+1;
+  if(lv>=4) return `<div class="card"><div class="row"><div class="emoji">🏬</div><div class="grow"><h3>Store Level<span class="tag">Lv.4/4</span></h3><div class="mute">All departments unlocked.</div></div><button class="upbtn" disabled>MAX</button></div></div>`;
+  const miss = shopMissing(n), g = GROUPS[n-1];
+  const body = `<div class="mute">Unlocks ${g.name}. Requires:</div><div class="mute">${miss.length ? miss.map(x=>'✗ '+x).join('<br>') : '<span class="up">✓ All requirements met</span>'}</div>`;
+  return `<div class="card"><div class="row"><div class="emoji">🏬</div><div class="grow"><h3>Store Level<span class="tag">Lv.${lv}/4</span></h3>${body}</div>
+    <button class="upbtn" onclick="upgradeShop()" ${miss.length||S.money<SHOP_COSTS[n]?'disabled':''}>${fmt(SHOP_COSTS[n])}</button></div></div>`;
+};
+const views = {
+  shop(){
+    let h = '';
+    grpOf(group).items.filter(p=>filter==='all'||p.cat===filter).forEach(p=>{ h += itemCard(p); });
     h += `<button class="banner" onclick="setTab('upgrades')"><div class="ico">${ico('<path d="M4 9l1-5h14l1 5M4 9v11h16V9M10 20v-5h4v5"/>')}</div>
       <div class="grow"><b>EXPAND YOUR SHOP</b><span>Buy upgrades and boost your income!</span></div><span style="font-size:1.6rem">›</span></button>`;
     h += `<div class="card"><h3>Activity</h3><div id="log">${S.log.map(l=>`<div>${l}</div>`).join('')||'<div>Customers arrive every few seconds. Stock up!</div>'}</div></div>`;
     return h;
   },
   upgrades(){
-    return UPGRADES.map(u=>{
+    return shopCard() + UPGRADES.map(u=>{
       const l = lvl(u.id), maxed = l>=u.max, c = upCost(u);
       return `<div class="card"><div class="row"><div class="emoji">${u.emoji}</div><div class="grow"><h3>${u.name}<span class="tag">Lv.${l}/${u.max}</span></h3><div class="mute">${u.desc}</div>
         <div class="bar"><i style="width:${l/u.max*100}%"></i></div></div>
@@ -311,7 +380,7 @@ const views = {
   stats(){
     return `<div class="card"><h3>Shop Stats</h3>
       <div class="stat"><span>Days open</span><b>${S.day}</b></div>
-      <div class="stat"><span>Phones sold</span><b>${S.sold}</b></div>
+      <div class="stat"><span>Items sold</span><b>${S.sold}</b></div>
       <div class="stat"><span>Total revenue</span><b>${fmt(S.earned)}</b></div>
       <div class="stat"><span>Customers per visit</span><b>~${demand()}</b></div>
       <div class="stat"><span>Capacity</span><b>${capacity()}</b></div>
@@ -319,12 +388,15 @@ const views = {
   }
 };
 function render(){
+  if(!grpUnlocked(grpOf(group))) group = 'phones';
   document.getElementById('money').textContent = fmt(S.money);
   document.getElementById('day').textContent = S.day;
   document.getElementById('stock').textContent = `${used()} / ${capacity()}`;
   document.getElementById('rep').textContent = `▲ ~${demand()} customers/day`;
-  const chips = document.getElementById('chips');
-  chips.style.display = tab==='shop' ? '' : 'none';
+  const chips = document.getElementById('chips'), gtabs = document.getElementById('gtabs');
+  gtabs.style.display = chips.style.display = tab==='shop' ? '' : 'none';
+  gtabs.innerHTML = GROUPS.map(g=>{ const lk = !grpUnlocked(g);
+    return `<button class="chip ${g.id===group?'on':''} ${lk?'locked':''}" onclick="setGroup('${g.id}')">${lk?ico('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'):''}${g.name}</button>`; }).join('');
   chips.innerHTML = CATS.map(([id,l,d])=>`<button class="chip ${id===filter?'on':''}" onclick="setFilter('${id}')">${ico(d)}${l}</button>`).join('');
   document.getElementById('nav').innerHTML = TABS.map(([id,l,i])=>`<button class="${id===tab?'on':''}" onclick="setTab('${id}')">${i}${l}</button>`).join('');
   const main = document.getElementById('main'), top = main.scrollTop;
@@ -332,10 +404,15 @@ function render(){
   main.scrollTop = top;
 }
 function setTab(t){ tab = t; render(); }
+function setGroup(id){
+  const g = grpOf(id);
+  if(!grpUnlocked(g)) return toast(lockMsg(g));
+  group = id; render();
+}
 function setFilter(f){ filter = f; render(); }
 function toast(m){
   const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show');
-  clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove('show'), 1500);
+  clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove('show'), 3500);
 }
 function resetGame(){
   if(confirm('Erase all progress and start over?')){ S = fresh(); save(); render(); }
