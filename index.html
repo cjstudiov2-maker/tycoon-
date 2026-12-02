@@ -3,47 +3,134 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0f172a">
-<title>Phone Shop Tycoon</title>
+<meta name="theme-color" content="#050d1a">
+<title>Mobile Empire – Shop Tycoon</title>
 <style>
-:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--text:#e2e8f0;--mute:#94a3b8;--accent:#38bdf8;--good:#22c55e;--bad:#ef4444;--warn:#f59e0b}
+:root{
+  --bg:#050d1a;--panel:#0b1a2e;--panel2:#10253f;--line:#1c3556;
+  --text:#eaf2ff;--mute:#8aa0bd;--cyan:#22b8f0;--blue:#1d6fe0;
+  --green:#3ef0a0;--red:#ff5c7a;
+  --grad-card:linear-gradient(160deg,#0f2440 0%,#091628 100%);
+  --grad-btn:linear-gradient(180deg,#2a7cf0,#1559c4);
+  --grad-cash:linear-gradient(90deg,#4dffb0,#1fd8a0 55%,#22c5e8);
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overscroll-behavior:none}
-body{display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top)}
-header{padding:12px 16px;background:linear-gradient(135deg,#0ea5e9,#6366f1);box-shadow:0 2px 10px #0006}
-.money{font-size:2rem;font-weight:800}
-.sub{display:flex;justify-content:space-between;font-size:.8rem;opacity:.9;margin-top:2px}
-main{flex:1;overflow-y:auto;padding:12px 12px 20px}
-.card{background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px}
-.row{display:flex;align-items:center;gap:10px}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top);
+  background:radial-gradient(120% 60% at 50% -10%,#0d2a4d 0%,var(--bg) 60%)}
+svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.12em}
+
+/* header */
+header{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}
+.logo{width:46px;height:46px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.5rem;color:#5fd0ff;
+  background:radial-gradient(circle,#0e3a6a,#071a31);border:2px solid var(--cyan);box-shadow:0 0 16px #22b8f080,inset 0 0 10px #22b8f044}
+.brand{flex:1;min-width:0;line-height:1.05}
+.brand b{display:block;font-size:1.25rem;font-weight:900;letter-spacing:.5px}
+.brand span{color:var(--cyan);font-weight:700;font-size:.8rem;letter-spacing:1px}
+.pills{display:flex;flex-direction:column;gap:5px}
+.pill{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:128px;padding:5px 10px;border-radius:10px;background:var(--grad-card);border:1px solid var(--line);font-size:.72rem;color:var(--mute);font-weight:700;letter-spacing:.5px}
+.pill b{color:var(--text);font-size:.85rem}
+.pill svg{color:var(--cyan);font-size:1rem}
+
+/* cash */
+.cash{margin:6px 12px 10px;padding:14px;border-radius:18px;background:var(--grad-card);border:1px solid var(--line);display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px #0008}
+.coin{width:52px;height:52px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:1.7rem;font-weight:800;color:var(--cyan);border:2px solid var(--cyan);background:radial-gradient(circle,#0c3560,#071a31);box-shadow:0 0 14px #22b8f066}
+.cash .grow{flex:1;min-width:0}
+.amount{font-size:2.3rem;line-height:1.05;font-weight:900;background:var(--grad-cash);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px #3ef0a044)}
+.cashsub{color:var(--mute);font-size:.82rem;margin-top:2px}
+.cashsub .up{color:var(--green);font-weight:700}
+.wallet{width:46px;height:46px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--panel2);border:1px solid var(--line);color:var(--cyan);font-size:1.5rem}
+
+/* chips */
+.chips{display:flex;gap:8px;padding:0 12px 10px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;padding:9px 14px;min-height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--mute);font-weight:700;font-size:.85rem}
+.chip.on{color:#fff;background:var(--grad-btn);border-color:#4b9bff;box-shadow:0 0 14px #1d6fe066}
+
+main{flex:1;overflow-y:auto;padding:0 12px 14px}
+.card{background:var(--grad-card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px;box-shadow:0 6px 18px #0007}
+.row{display:flex;align-items:center;gap:12px}
 .grow{flex:1;min-width:0}
-.emoji{font-size:1.8rem;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--card2);border-radius:12px}
-h3{margin:0;font-size:1rem}
+h3{margin:0;font-size:1.05rem;font-weight:800}
 .mute{color:var(--mute);font-size:.8rem}
-button{font:inherit;border:0;border-radius:10px;padding:10px 12px;background:var(--accent);color:#04202e;font-weight:700;min-height:44px;cursor:pointer}
+.up{color:var(--green)}.down{color:var(--red)}
+
+/* phone illustration */
+.phone{width:62px;height:104px;flex:none;border-radius:13px;padding:3px;position:relative;
+  background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 6px 14px #000a,inset 0 0 0 1px #ffffff22}
+.phone i{display:block;width:100%;height:100%;border-radius:10px;background:linear-gradient(150deg,var(--s1),var(--s2) 60%,#05101f)}
+.phone:before{content:"";position:absolute;left:7px;top:7px;width:17px;height:17px;border-radius:6px;background:#0a0f18;box-shadow:inset 0 0 0 2px #ffffff22;z-index:1}
+.phone.lock{filter:grayscale(1) brightness(.5)}
+.phone.fold{width:76px}
+.phone.fold i{background:linear-gradient(90deg,var(--s1),var(--s2) 49%,#000 49.5%,#000 50.5%,var(--s2) 51%,var(--s1))}
+
+.info{display:flex;gap:10px}
+.info .main{flex:1;min-width:0}
+.cat{color:var(--cyan);font-weight:700;font-size:.82rem;margin:2px 0 6px}
+.specs{display:flex;flex-wrap:wrap;gap:5px}
+.spec{padding:3px 8px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font-size:.68rem;color:#c5d6ee;white-space:nowrap}
+.prices{flex:none;border-left:1px solid var(--line);padding-left:10px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;min-width:98px}
+.prices small{display:block;color:var(--mute);font-size:.62rem;font-weight:700;letter-spacing:.8px}
+.prices b{font-size:1.05rem}
+.prices .buy{color:var(--cyan)}.prices .pf{color:var(--green)}
+.have{position:absolute;bottom:60px;left:14px;z-index:2;background:#0a1d36;border:1px solid var(--line);border-radius:8px;padding:1px 8px;font-size:.75rem;font-weight:800}
+.lvrow{align-items:center}.lvbadge small{display:block;color:var(--mute);font-weight:700}.lvbadge{flex:none;min-width:74px;font-size:.75rem;font-weight:800;color:var(--cyan)}.lvrow button{font-size:.72rem}
+.card.rel{position:relative}
+
+.btns{display:flex;gap:6px;margin-top:10px}
+button{font:inherit;border:0;border-radius:11px;padding:10px 6px;color:#fff;font-weight:800;letter-spacing:.5px;min-height:44px;cursor:pointer;background:var(--grad-btn);border:1px solid #4b9bff55;box-shadow:inset 0 1px 0 #ffffff22}
 button:active{transform:scale(.96)}
-button:disabled{background:#334155;color:#64748b;cursor:not-allowed}
-button.sell{background:var(--good);color:#032b12}
-button.ghost{background:var(--card2);color:var(--text)}
-nav{display:flex;background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border-radius:0;background:transparent;color:var(--mute);border-top:3px solid transparent;font-size:.85rem}
-nav button.on{color:var(--accent);border-top-color:var(--accent)}
-.bar{height:8px;background:var(--card2);border-radius:4px;overflow:hidden;margin-top:6px}
-.bar>i{display:block;height:100%;background:var(--accent);transition:width .3s}
-.btns{display:flex;gap:6px;margin-top:8px}.btns button{flex:1;padding:8px 4px;font-size:.85rem}
-#log{font-size:.8rem;color:var(--mute);max-height:130px;overflow-y:auto}
-#log div{padding:2px 0}
-.up{color:var(--good)}.down{color:var(--bad)}
-#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:20px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%}
+button:disabled{background:var(--panel2);color:#4d6280;border-color:var(--line);box-shadow:none;cursor:not-allowed}
+.btns button{flex:1;font-size:.82rem}
+.btns .max{background:#0f3a73;color:var(--cyan)}
+.btns .sell{background:var(--panel2);border-color:var(--line);color:#dbe8fb}
+.btns .minus{flex:none;width:46px;background:var(--panel2);border-color:var(--line);color:#dbe8fb}
+.btns button:disabled{background:var(--panel2);color:#4d6280}
+
+/* banner */
+.banner{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border-radius:18px;margin-bottom:12px;background:linear-gradient(100deg,#0aa5e6,#1b6fe0);border:1px solid #6cc8ff88;box-shadow:0 8px 22px #0a8ae644}
+.banner .ico{width:46px;height:46px;border-radius:50%;background:#062447;display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#5fd0ff;flex:none}
+.banner b{display:block;font-size:1.05rem;letter-spacing:.5px}
+.banner span{font-size:.8rem;font-weight:500;opacity:.9;letter-spacing:0}
+
+/* upgrades */
+.emoji{width:48px;height:48px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font-size:1.5rem;background:var(--panel2);border:1px solid var(--line)}
+.tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font-size:.68rem;color:var(--cyan)}
+.bar{height:8px;background:#071324;border:1px solid var(--line);border-radius:5px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .3s}
+.upbtn{min-width:78px}
+#log{font-size:.8rem;color:var(--mute);max-height:130px;overflow-y:auto;margin-top:6px}
+#log div{padding:3px 0;border-bottom:1px solid #12263f}
+.stat{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #12263f;font-size:.9rem}
+.stat span{color:var(--mute)}.stat b{color:var(--text)}
+button.ghost{background:var(--panel2);border-color:var(--line);color:var(--red);margin-top:12px;width:100%}
+
+/* nav */
+nav{display:flex;gap:6px;margin:4px 10px calc(8px + env(safe-area-inset-bottom));padding:6px;background:var(--grad-card);border:1px solid var(--line);border-radius:20px;box-shadow:0 -4px 20px #0008}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;background:transparent;border:1px solid transparent;box-shadow:none;color:var(--mute);font-size:.72rem;border-radius:14px}
+nav button svg{font-size:1.6rem}
+nav button.on{color:#fff;background:linear-gradient(180deg,#123a6e,#0b2547);border-color:var(--cyan);box-shadow:0 0 14px #22b8f055}
+nav button.on svg{color:var(--cyan)}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#000d;border:1px solid var(--line);padding:8px 16px;border-radius:20px;font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%}
 #toast.show{opacity:1}
-.tag{display:inline-block;background:var(--card2);padding:1px 7px;border-radius:8px;font-size:.7rem;margin-left:4px}
+@media(max-width:380px){.prices{min-width:84px}.spec{font-size:.62rem}.amount{font-size:1.9rem}}
 </style>
 </head>
 <body>
 <header>
-  <div class="money" id="money">$500</div>
-  <div class="sub"><span id="day">Day 1</span><span id="stock">Stock 0/10</span><span id="rep">Customers: 1/tick</span></div>
+  <div class="logo">M</div>
+  <div class="brand"><b>MOBILE EMPIRE</b><span>SHOP TYCOON</span></div>
+  <div class="pills">
+    <div class="pill"><span>DAY <b id="day">1</b></span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></div>
+    <div class="pill"><span>STOCK <b id="stock">0 / 10</b></span><svg viewBox="0 0 24 24"><path d="M5 20v-6M11 20V8M17 20V4"/></svg></div>
+  </div>
 </header>
+<section class="cash">
+  <div class="coin">$</div>
+  <div class="grow"><div class="amount" id="money">$500</div><div class="cashsub">Cash Balance <span class="up" id="rep"></span></div></div>
+  <div class="wallet"><svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="16.5" cy="13.5" r="1.2"/></svg></div>
+</section>
+<div class="chips" id="chips"></div>
 <main id="main"></main>
 <nav id="nav"></nav>
 <div id="toast"></div>
@@ -52,14 +139,15 @@ nav button.on{color:var(--accent);border-top-color:var(--accent)}
 'use strict';
 /* ===== Data (extend these tables to add content) ===== */
 const PHONES = [
-  {id:'flip',  name:'Old Flip Phone',  emoji:'📟', cost:20,   price:35,   unlock:0},
-  {id:'budget',name:'Budget Droid',    emoji:'📱', cost:60,   price:100,  unlock:0},
-  {id:'mid',   name:'Mid-Range Phone', emoji:'📲', cost:150,  price:240,  unlock:0},
-  {id:'pro',   name:'Pro Smartphone',  emoji:'🤳', cost:400,  price:620,  unlock:1},
-  {id:'fold',  name:'Foldable X',      emoji:'📖', cost:900,  price:1400, unlock:2}
+  {id:'flip',  name:'Old Flip Phone',  cat:'budget',  tagline:'Budget Classic',   specs:['16MB','Keypad','Tough'],              c:['#8a8f98','#4b4f57'], s:['#1b2a40','#2d4a6b'], cost:20,  price:35,   unlock:0},
+  {id:'budget',name:'Budget Droid',    cat:'budget',  tagline:'Budget Value',     specs:['64GB','Octa-core','HD Display'],     c:['#6b7280','#2b3038'], s:['#12304f','#2a6aa8'], cost:60,  price:100,  unlock:0},
+  {id:'mid',   name:'Mid-Range Phone', cat:'mid',     tagline:'Mid-Range Power',  specs:['128GB','Tensor Chip','OLED Display'],c:['#6fa89a','#2f4f48'], s:['#0b3b46','#19b3a6'], cost:150, price:240,  unlock:0},
+  {id:'pro',   name:'Pro Smartphone',  cat:'premium', tagline:'Premium Flagship', specs:['256GB','Pro Chip','Titanium Build'], c:['#5a6a88','#1e2a44'], s:['#0a2a7a','#3a7bff'], cost:400, price:620,  unlock:1},
+  {id:'fold',  name:'Foldable X',      cat:'premium', tagline:'Premium Foldable', specs:['512GB','Snapdragon','120Hz Display'],c:['#4a4a52','#1a1a20'], s:['#2b1a6b','#8a5cff'], cost:900, price:1400, unlock:2, fold:true}
 ];
+const CATS = [['all','All Phones','<path d="M6 8h12l-1 12H7L6 8zM9 8a3 3 0 0 1 6 0"/>'],['premium','Premium','<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'],['mid','Mid-Range','<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'],['budget','Budget','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>']];
 const UPGRADES = [
-  {id:'storage',  name:'Storage Space', emoji:'📦', desc:'+10 phone capacity', base:150, mult:1.6, max:20},
+  {id:'storage',  name:'Storage Space', emoji:'📦', desc:'+10 max stock per phone', base:150, mult:1.6, max:20},
   {id:'marketing',name:'Marketing',     emoji:'📣', desc:'More customers visit', base:200, mult:1.8, max:15},
   {id:'haggle',   name:'Sales Skills',  emoji:'🤝', desc:'+4% sale price', base:250, mult:1.7, max:15},
   {id:'supplier', name:'Supplier Deal', emoji:'🚚', desc:'-3% buy cost', base:300, mult:1.8, max:10},
@@ -69,7 +157,7 @@ const SAVE_KEY = 'phoneTycoonSave_v1';
 const TICK_MS = 3000;
 
 /* ===== State ===== */
-const fresh = () => ({v:1, money:500, day:1, stock:{}, up:{}, sold:0, earned:0, market:{}, log:[], t:Date.now()});
+const fresh = () => ({v:1, money:500, day:1, stock:{}, up:{}, lv:{}, auto:{}, sold:0, earned:0, market:{}, log:[], t:Date.now()});
 let S = load();
 
 function load(){
@@ -83,21 +171,28 @@ function save(){ S.t = Date.now(); try{localStorage.setItem(SAVE_KEY, JSON.strin
 
 /* ===== Derived values ===== */
 const lvl = id => S.up[id] || 0;
-const capacity = () => 10 + lvl('storage') * 10;
+const BASE_STOCK = 100, AUTO_LEVEL = 10, AUTO_BATCH = 5;
+const stockMax = () => BASE_STOCK + lvl('storage') * 10;
+const unlocked = () => PHONES.filter(p=>p.unlock <= tier());
+const capacity = () => stockMax() * unlocked().length;
 const used = () => Object.values(S.stock).reduce((a,b)=>a+b,0);
+const pLvl = id => S.lv[id] || 1;
+const levelCost = p => Math.round(p.cost * 3 * Math.pow(1.35, pLvl(p.id)-1));
+const levelBonus = p => 1 + 0.08 * (pLvl(p.id)-1);
+const autoCost = p => p.cost * 40;
 const demand = () => 1 + Math.floor(lvl('marketing') * 0.8) + (lvl('marketing') ? 1 : 0);
 const tier = () => lvl('display');
 const marketMult = id => S.market[id] || 1;
 const buyCost = p => Math.max(1, Math.round(p.cost * marketMult(p.id) * (1 - 0.03*lvl('supplier'))));
-const sellPrice = p => Math.round(p.price * marketMult(p.id) * (1 + 0.04*lvl('haggle')));
+const sellPrice = p => Math.round(p.price * marketMult(p.id) * (1 + 0.04*lvl('haggle')) * levelBonus(p));
 const upCost = u => Math.round(u.base * Math.pow(u.mult, lvl(u.id)));
 const fmt = n => '$' + Math.round(n).toLocaleString();
 
 /* ===== Actions ===== */
 function buy(id, qty){
   const p = PHONES.find(x=>x.id===id), c = buyCost(p);
-  qty = Math.min(qty, capacity()-used(), Math.floor(S.money/c));
-  if(qty<=0) return toast(S.money<c ? 'Not enough money' : 'Storage full!');
+  qty = Math.min(qty, stockMax()-(S.stock[id]||0), Math.floor(S.money/c));
+  if(qty<=0) return toast(S.money<c ? 'Not enough money' : 'Stock full for this phone!');
   S.money -= c*qty; S.stock[id] = (S.stock[id]||0)+qty;
   render(); save();
 }
@@ -107,6 +202,20 @@ function sell(id, qty){
   if(qty<=0) return toast('None in stock');
   const gain = sellPrice(p)*qty;
   S.money += gain; S.earned += gain; S.sold += qty; S.stock[id] = have-qty;
+  render(); save();
+}
+function levelUp(id){
+  const p = PHONES.find(x=>x.id===id), c = levelCost(p);
+  if(S.money<c) return toast('Not enough money');
+  S.money -= c; S.lv[id] = pLvl(id)+1;
+  addLog(p.name+' reached Lv.'+pLvl(id));
+  render(); save();
+}
+function buyAuto(id){
+  const p = PHONES.find(x=>x.id===id), c = autoCost(p);
+  if(pLvl(id)<AUTO_LEVEL || S.auto[id] || S.money<c) return toast('Not enough money');
+  S.money -= c; S.auto[id] = true;
+  addLog('Auto Stock enabled for '+p.name);
   render(); save();
 }
 function upgrade(id){
@@ -125,6 +234,12 @@ function tick(){
     const m = marketMult(p.id) * (0.9 + Math.random()*0.2);
     S.market[p.id] = Math.min(1.4, Math.max(0.7, m + (1-m)*0.15));
   });
+  PHONES.forEach(p=>{
+    if(!S.auto[p.id] || p.unlock > tier()) return;
+    const c = buyCost(p);
+    const q = Math.min(AUTO_BATCH, stockMax()-(S.stock[p.id]||0), Math.floor(S.money/c));
+    if(q>0){ S.money -= c*q; S.stock[p.id] = (S.stock[p.id]||0)+q; }
+  });
   let n = demand() + (Math.random()<0.5 ? 1 : 0), sales = 0, gain = 0;
   const ids = Object.keys(S.stock).filter(k=>S.stock[k]>0);
   while(n-- > 0 && ids.length){
@@ -140,28 +255,48 @@ function tick(){
 }
 
 /* ===== UI ===== */
-let tab = 'shop';
-const TABS = [['shop','🏪 Shop'],['upgrades','⬆️ Upgrades'],['stats','📊 Stats']];
+let tab = 'shop', filter = 'all';
+const ico = d => `<svg viewBox="0 0 24 24">${d}</svg>`;
+const TABS = [
+  ['shop','SHOP',ico('<path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9a3 3 0 0 0 5.3 2A3 3 0 0 0 12 12a3 3 0 0 0 2.7-1A3 3 0 0 0 20 9M10 20v-5h4v5"/>')],
+  ['upgrades','UPGRADES',ico('<path d="M5 19c0-5 4-11 14-14 0 10-6 14-11 14M5 19l-1 2 2-1M9 15l-3-1 2-3M9 15l1 3 3-2"/><circle cx="15" cy="9" r="1.2"/>')],
+  ['stats','STATS',ico('<path d="M5 20v-6M11 20V8M17 20V4"/>')]
+];
+const phoneArt = (p, locked) => `<div class="phone ${p.fold?'fold':''} ${locked?'lock':''}" style="--c1:${p.c[0]};--c2:${p.c[1]};--s1:${p.s[0]};--s2:${p.s[1]}"><i></i></div>`;
+
 const views = {
   shop(){
     let h = '';
-    PHONES.forEach(p=>{
+    PHONES.filter(p=>filter==='all'||p.cat===filter).forEach(p=>{
       if(p.unlock > tier()){
-        h += `<div class="card row"><div class="emoji">🔒</div><div class="grow"><h3>${p.name}</h3><div class="mute">Needs Shop Display Lv.${p.unlock}</div></div></div>`;
+        h += `<div class="card row">${phoneArt(p,true)}<div class="grow"><h3>🔒 ${p.name}</h3><div class="mute">Needs Shop Display Lv.${p.unlock}</div></div></div>`;
         return;
       }
       const c = buyCost(p), s = sellPrice(p), have = S.stock[p.id]||0, m = marketMult(p.id);
-      const trend = m>1.03 ? '<span class="up">▲</span>' : m<0.97 ? '<span class="down">▼</span>' : '';
-      h += `<div class="card"><div class="row"><div class="emoji">${p.emoji}</div><div class="grow"><h3>${p.name} ${trend}</h3>
-        <div class="mute">Buy ${fmt(c)} · Sell ${fmt(s)} · <span class="up">+${fmt(s-c)}</span></div></div><div><b>×${have}</b></div></div>
+      const trend = m>1.03 ? ' <span class="up">▲</span>' : m<0.97 ? ' <span class="down">▼</span>' : '';
+      const pf = s-c, pct = (pf/c*100).toFixed(1);
+      h += `<div class="card rel"><div class="info">${phoneArt(p)}
+        <div class="main"><h3>${p.name}${trend}</h3><div class="cat">${p.tagline}</div>
+          <div class="specs">${p.specs.map(x=>`<span class="spec">${x}</span>`).join('')}</div></div>
+        <div class="prices"><div><small>BUY PRICE</small><b class="buy">${fmt(c)}</b></div>
+          <div><small>PROFIT</small><b class="pf" style="${pf<0?'color:var(--red)':''}">${fmt(pf)} (${pct}%)</b></div>
+          <div><small>SELL PRICE</small><b>${fmt(s)}</b></div></div></div>
         <div class="btns">
-          <button onclick="buy('${p.id}',1)" ${S.money<c?'disabled':''}>Buy 1</button>
-          <button onclick="buy('${p.id}',5)" ${S.money<c?'disabled':''}>Buy 5</button>
-          <button onclick="buy('${p.id}',999)" ${S.money<c?'disabled':''}>Max</button>
-          <button class="sell" onclick="sell('${p.id}',1)" ${have?'':'disabled'}>Sell 1</button>
-          <button class="sell" onclick="sell('${p.id}',999)" ${have?'':'disabled'}>All</button>
+          <button class="minus" onclick="sell('${p.id}',1)" ${have?'':'disabled'} aria-label="Sell 1">−</button>
+          <button onclick="buy('${p.id}',1)" ${S.money<c?'disabled':''}>BUY 1</button>
+          <button onclick="buy('${p.id}',5)" ${S.money<c?'disabled':''}>BUY 5</button>
+          <button class="max" onclick="buy('${p.id}',999)" ${S.money<c?'disabled':''}>MAX</button>
+          <button class="sell" onclick="sell('${p.id}',999)" ${have?'':'disabled'}>SELL</button>
+        </div>
+        <div class="btns lvrow"><span class="lvbadge">Lv.${pLvl(p.id)} (+${Math.round((levelBonus(p)-1)*100)}%)<small>Stock ${have}/${stockMax()}</small></span>
+          <button onclick="levelUp('${p.id}')" ${S.money<levelCost(p)?'disabled':''}>LEVEL UP ${fmt(levelCost(p))}</button>
+          ${S.auto[p.id] ? '<button class="max" disabled>AUTO STOCK ON</button>'
+            : pLvl(p.id)>=AUTO_LEVEL ? `<button class="max" onclick="buyAuto('${p.id}')" ${S.money<autoCost(p)?'disabled':''}>AUTO STOCK ${fmt(autoCost(p))}</button>`
+            : `<button class="max" disabled>AUTO @ Lv.${AUTO_LEVEL}</button>`}
         </div></div>`;
     });
+    h += `<button class="banner" onclick="setTab('upgrades')"><div class="ico">${ico('<path d="M4 9l1-5h14l1 5M4 9v11h16V9M10 20v-5h4v5"/>')}</div>
+      <div class="grow"><b>EXPAND YOUR SHOP</b><span>Buy upgrades and boost your income!</span></div><span style="font-size:1.6rem">›</span></button>`;
     h += `<div class="card"><h3>Activity</h3><div id="log">${S.log.map(l=>`<div>${l}</div>`).join('')||'<div>Customers arrive every few seconds. Stock up!</div>'}</div></div>`;
     return h;
   },
@@ -170,26 +305,34 @@ const views = {
       const l = lvl(u.id), maxed = l>=u.max, c = upCost(u);
       return `<div class="card"><div class="row"><div class="emoji">${u.emoji}</div><div class="grow"><h3>${u.name}<span class="tag">Lv.${l}/${u.max}</span></h3><div class="mute">${u.desc}</div>
         <div class="bar"><i style="width:${l/u.max*100}%"></i></div></div>
-        <button onclick="upgrade('${u.id}')" ${maxed||S.money<c?'disabled':''}>${maxed?'MAX':fmt(c)}</button></div></div>`;
+        <button class="upbtn" onclick="upgrade('${u.id}')" ${maxed||S.money<c?'disabled':''}>${maxed?'MAX':fmt(c)}</button></div></div>`;
     }).join('');
   },
   stats(){
-    return `<div class="card"><h3>Shop Stats</h3><p class="mute">Days open: ${S.day}<br>Phones sold: ${S.sold}<br>Total revenue: ${fmt(S.earned)}<br>
-      Customers per visit: ~${demand()}<br>Capacity: ${capacity()}</p>
+    return `<div class="card"><h3>Shop Stats</h3>
+      <div class="stat"><span>Days open</span><b>${S.day}</b></div>
+      <div class="stat"><span>Phones sold</span><b>${S.sold}</b></div>
+      <div class="stat"><span>Total revenue</span><b>${fmt(S.earned)}</b></div>
+      <div class="stat"><span>Customers per visit</span><b>~${demand()}</b></div>
+      <div class="stat"><span>Capacity</span><b>${capacity()}</b></div>
       <button class="ghost" onclick="resetGame()">Reset game</button></div>`;
   }
 };
 function render(){
   document.getElementById('money').textContent = fmt(S.money);
-  document.getElementById('day').textContent = 'Day ' + S.day;
-  document.getElementById('stock').textContent = `Stock ${used()}/${capacity()}`;
-  document.getElementById('rep').textContent = `Customers: ~${demand()}/day`;
-  document.getElementById('nav').innerHTML = TABS.map(([id,l])=>`<button class="${id===tab?'on':''}" onclick="setTab('${id}')">${l}</button>`).join('');
+  document.getElementById('day').textContent = S.day;
+  document.getElementById('stock').textContent = `${used()} / ${capacity()}`;
+  document.getElementById('rep').textContent = `▲ ~${demand()} customers/day`;
+  const chips = document.getElementById('chips');
+  chips.style.display = tab==='shop' ? '' : 'none';
+  chips.innerHTML = CATS.map(([id,l,d])=>`<button class="chip ${id===filter?'on':''}" onclick="setFilter('${id}')">${ico(d)}${l}</button>`).join('');
+  document.getElementById('nav').innerHTML = TABS.map(([id,l,i])=>`<button class="${id===tab?'on':''}" onclick="setTab('${id}')">${i}${l}</button>`).join('');
   const main = document.getElementById('main'), top = main.scrollTop;
   main.innerHTML = views[tab]();
   main.scrollTop = top;
 }
 function setTab(t){ tab = t; render(); }
+function setFilter(f){ filter = f; render(); }
 function toast(m){
   const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show');
   clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove('show'), 1500);
