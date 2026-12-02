@@ -189,7 +189,7 @@ const UPGRADES = [
   {id:'display',  name:'Shop Display',  emoji:'✨', desc:'Unlocks higher-tier phones', base:600, mult:3, max:2}
 ];
 const SAVE_KEY = 'phoneTycoonSave_v1';
-const TICK_MS = 3000;
+const TICK_MS = 3000, AUTOSAVE_MS = 5000;
 
 /* ===== State ===== */
 const fresh = () => ({v:1, money:500, day:1, stock:{}, up:{}, lv:{}, auto:{}, shop:1, sold:0, earned:0, market:{}, log:[], t:Date.now()});
@@ -198,7 +198,13 @@ let S = load();
 function load(){
   try{
     const d = JSON.parse(localStorage.getItem(SAVE_KEY));
-    if(d && d.v) return Object.assign(fresh(), d);
+    if(d && d.v){
+      const f = fresh(), o = Object.assign(fresh(), d);
+      ['stock','up','lv','auto','market'].forEach(k=>{ if(!o[k] || typeof o[k]!=='object') o[k] = f[k]; });
+      if(!Array.isArray(o.log)) o.log = [];
+      if(!(o.money >= 0)) o.money = f.money;
+      return o;
+    }
   }catch(e){}
   return fresh();
 }
@@ -421,7 +427,9 @@ function resetGame(){
 
 render();
 setInterval(tick, TICK_MS);
+setInterval(save, AUTOSAVE_MS);
 window.addEventListener('pagehide', save);
+window.addEventListener('beforeunload', save);
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) save(); });
 </script>
 </body>
