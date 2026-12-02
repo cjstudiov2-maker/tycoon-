@@ -74,6 +74,7 @@ h3{margin:0;font-size:1.05rem;font-weight:800}
 .prices b{font-size:1.05rem}
 .prices .buy{color:var(--cyan)}.prices .pf{color:var(--green)}
 .have{position:absolute;bottom:60px;left:14px;z-index:2;background:#0a1d36;border:1px solid var(--line);border-radius:8px;padding:1px 8px;font-size:.75rem;font-weight:800}
+.lvrow{align-items:center}.lvbadge small{display:block;color:var(--mute);font-weight:700}.lvbadge{flex:none;min-width:74px;font-size:.75rem;font-weight:800;color:var(--cyan)}.lvrow button{font-size:.72rem}
 .card.rel{position:relative}
 
 .btns{display:flex;gap:6px;margin-top:10px}
@@ -146,7 +147,7 @@ const PHONES = [
 ];
 const CATS = [['all','All Phones','<path d="M6 8h12l-1 12H7L6 8zM9 8a3 3 0 0 1 6 0"/>'],['premium','Premium','<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'],['mid','Mid-Range','<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'],['budget','Budget','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>']];
 const UPGRADES = [
-  {id:'storage',  name:'Storage Space', emoji:'📦', desc:'+10 phone capacity', base:150, mult:1.6, max:20},
+  {id:'storage',  name:'Storage Space', emoji:'📦', desc:'+10 max stock per phone', base:150, mult:1.6, max:20},
   {id:'marketing',name:'Marketing',     emoji:'📣', desc:'More customers visit', base:200, mult:1.8, max:15},
   {id:'haggle',   name:'Sales Skills',  emoji:'🤝', desc:'+4% sale price', base:250, mult:1.7, max:15},
   {id:'supplier', name:'Supplier Deal', emoji:'🚚', desc:'-3% buy cost', base:300, mult:1.8, max:10},
@@ -156,7 +157,7 @@ const SAVE_KEY = 'phoneTycoonSave_v1';
 const TICK_MS = 3000;
 
 /* ===== State ===== */
-const fresh = () => ({v:1, money:500, day:1, stock:{}, up:{}, sold:0, earned:0, market:{}, log:[], t:Date.now()});
+const fresh = () => ({v:1, money:500, day:1, stock:{}, up:{}, lv:{}, auto:{}, sold:0, earned:0, market:{}, log:[], t:Date.now()});
 let S = load();
 
 function load(){
@@ -170,21 +171,28 @@ function save(){ S.t = Date.now(); try{localStorage.setItem(SAVE_KEY, JSON.strin
 
 /* ===== Derived values ===== */
 const lvl = id => S.up[id] || 0;
-const capacity = () => 10 + lvl('storage') * 10;
+const BASE_STOCK = 100, AUTO_LEVEL = 10, AUTO_BATCH = 5;
+const stockMax = () => BASE_STOCK + lvl('storage') * 10;
+const unlocked = () => PHONES.filter(p=>p.unlock <= tier());
+const capacity = () => stockMax() * unlocked().length;
 const used = () => Object.values(S.stock).reduce((a,b)=>a+b,0);
+const pLvl = id => S.lv[id] || 1;
+const levelCost = p => Math.round(p.cost * 3 * Math.pow(1.35, pLvl(p.id)-1));
+const levelBonus = p => 1 + 0.08 * (pLvl(p.id)-1);
+const autoCost = p => p.cost * 40;
 const demand = () => 1 + Math.floor(lvl('marketing') * 0.8) + (lvl('marketing') ? 1 : 0);
 const tier = () => lvl('display');
 const marketMult = id => S.market[id] || 1;
 const buyCost = p => Math.max(1, Math.round(p.cost * marketMult(p.id) * (1 - 0.03*lvl('supplier'))));
-const sellPrice = p => Math.round(p.price * marketMult(p.id) * (1 + 0.04*lvl('haggle')));
+const sellPrice = p => Math.round(p.price * marketMult(p.id) * (1 + 0.04*lvl('haggle')) * levelBonus(p));
 const upCost = u => Math.round(u.base * Math.pow(u.mult, lvl(u.id)));
 const fmt = n => '$' + Math.round(n).toLocaleString();
 
 /* ===== Actions ===== */
 function buy(id, qty){
   const p = PHONES.find(x=>x.id===id), c = buyCost(p);
-  qty = Math.min(qty, capacity()-used(), Math.floor(S.money/c));
-  if(qty<=0) return toast(S.money<c ? 'Not enough money' : 'Storage full!');
+  qty = Math.min(qty, stockMax()-(S.stock[id]||0), Math.floor(S.money/c));
+  if(qty<=0) return toast(S.money<c ? 'Not enough money' : 'Stock full for this phone!');
   S.money -= c*qty; S.stock[id] = (S.stock[id]||0)+qty;
   render(); save();
 }
@@ -194,6 +202,20 @@ function sell(id, qty){
   if(qty<=0) return toast('None in stock');
   const gain = sellPrice(p)*qty;
   S.money += gain; S.earned += gain; S.sold += qty; S.stock[id] = have-qty;
+  render(); save();
+}
+function levelUp(id){
+  const p = PHONES.find(x=>x.id===id), c = levelCost(p);
+  if(S.money<c) return toast('Not enough money');
+  S.money -= c; S.lv[id] = pLvl(id)+1;
+  addLog(p.name+' reached Lv.'+pLvl(id));
+  render(); save();
+}
+function buyAuto(id){
+  const p = PHONES.find(x=>x.id===id), c = autoCost(p);
+  if(pLvl(id)<AUTO_LEVEL || S.auto[id] || S.money<c) return toast('Not enough money');
+  S.money -= c; S.auto[id] = true;
+  addLog('Auto Stock enabled for '+p.name);
   render(); save();
 }
 function upgrade(id){
@@ -211,6 +233,12 @@ function tick(){
   PHONES.forEach(p=>{
     const m = marketMult(p.id) * (0.9 + Math.random()*0.2);
     S.market[p.id] = Math.min(1.4, Math.max(0.7, m + (1-m)*0.15));
+  });
+  PHONES.forEach(p=>{
+    if(!S.auto[p.id] || p.unlock > tier()) return;
+    const c = buyCost(p);
+    const q = Math.min(AUTO_BATCH, stockMax()-(S.stock[p.id]||0), Math.floor(S.money/c));
+    if(q>0){ S.money -= c*q; S.stock[p.id] = (S.stock[p.id]||0)+q; }
   });
   let n = demand() + (Math.random()<0.5 ? 1 : 0), sales = 0, gain = 0;
   const ids = Object.keys(S.stock).filter(k=>S.stock[k]>0);
@@ -247,7 +275,7 @@ const views = {
       const c = buyCost(p), s = sellPrice(p), have = S.stock[p.id]||0, m = marketMult(p.id);
       const trend = m>1.03 ? ' <span class="up">▲</span>' : m<0.97 ? ' <span class="down">▼</span>' : '';
       const pf = s-c, pct = (pf/c*100).toFixed(1);
-      h += `<div class="card rel"><span class="have">×${have}</span><div class="info">${phoneArt(p)}
+      h += `<div class="card rel"><div class="info">${phoneArt(p)}
         <div class="main"><h3>${p.name}${trend}</h3><div class="cat">${p.tagline}</div>
           <div class="specs">${p.specs.map(x=>`<span class="spec">${x}</span>`).join('')}</div></div>
         <div class="prices"><div><small>BUY PRICE</small><b class="buy">${fmt(c)}</b></div>
@@ -259,6 +287,12 @@ const views = {
           <button onclick="buy('${p.id}',5)" ${S.money<c?'disabled':''}>BUY 5</button>
           <button class="max" onclick="buy('${p.id}',999)" ${S.money<c?'disabled':''}>MAX</button>
           <button class="sell" onclick="sell('${p.id}',999)" ${have?'':'disabled'}>SELL</button>
+        </div>
+        <div class="btns lvrow"><span class="lvbadge">Lv.${pLvl(p.id)} (+${Math.round((levelBonus(p)-1)*100)}%)<small>Stock ${have}/${stockMax()}</small></span>
+          <button onclick="levelUp('${p.id}')" ${S.money<levelCost(p)?'disabled':''}>LEVEL UP ${fmt(levelCost(p))}</button>
+          ${S.auto[p.id] ? '<button class="max" disabled>AUTO STOCK ON</button>'
+            : pLvl(p.id)>=AUTO_LEVEL ? `<button class="max" onclick="buyAuto('${p.id}')" ${S.money<autoCost(p)?'disabled':''}>AUTO STOCK ${fmt(autoCost(p))}</button>`
+            : `<button class="max" disabled>AUTO @ Lv.${AUTO_LEVEL}</button>`}
         </div></div>`;
     });
     h += `<button class="banner" onclick="setTab('upgrades')"><div class="ico">${ico('<path d="M4 9l1-5h14l1 5M4 9v11h16V9M10 20v-5h4v5"/>')}</div>
