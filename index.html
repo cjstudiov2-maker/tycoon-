@@ -182,7 +182,7 @@ const SHOP_COSTS = {2:25000, 3:100000, 4:400000};
 const REQ_ITEM_LEVEL = 10;
 const CATS = [['all','All','<path d="M6 8h12l-1 12H7L6 8zM9 8a3 3 0 0 1 6 0"/>'],['premium','Premium','<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'],['mid','Mid-Range','<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'],['budget','Budget','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>']];
 const UPGRADES = [
-  {id:'storage',  name:'Storage Space', emoji:'📦', desc:'+10 max stock per phone', base:150, mult:1.6, max:20},
+  {id:'storage',  name:'Storage Space', emoji:'📦', desc:'+10 max stock per phone', base:150, mult:1.6, max:20, perStore:20},
   {id:'marketing',name:'Marketing',     emoji:'📣', desc:'More customers visit', base:200, mult:1.8, max:15},
   {id:'haggle',   name:'Sales Skills',  emoji:'🤝', desc:'+4% sale price', base:250, mult:1.7, max:15},
   {id:'supplier', name:'Supplier Deal', emoji:'🚚', desc:'-3% buy cost', base:300, mult:1.8, max:10},
@@ -233,6 +233,7 @@ const tier = () => lvl('display');
 const marketMult = id => S.market[id] || 1;
 const buyCost = p => Math.max(1, Math.round(p.cost * marketMult(p.id) * (1 - 0.03*lvl('supplier'))));
 const sellPrice = p => Math.round(p.price * marketMult(p.id) * (1 + 0.04*lvl('haggle')) * levelBonus(p));
+const maxLevel = u => u.perStore ? u.perStore * shopLevel() : u.max;
 const upCost = u => Math.round(u.base * Math.pow(u.mult, lvl(u.id)));
 const fmt = n => '$' + Math.round(n).toLocaleString();
 
@@ -277,7 +278,7 @@ function upgradeShop(){
 }
 function upgrade(id){
   const u = UPGRADES.find(x=>x.id===id), c = upCost(u);
-  if(lvl(id)>=u.max || S.money<c) return;
+  if(lvl(id)>=maxLevel(u) || S.money<c) return;
   S.money -= c; S.up[id] = lvl(id)+1;
   addLog('Bought ' + u.name + ' Lv.' + lvl(id));
   render(); save();
@@ -371,9 +372,9 @@ const views = {
   },
   upgrades(){
     return shopCard() + UPGRADES.map(u=>{
-      const l = lvl(u.id), maxed = l>=u.max, c = upCost(u);
-      return `<div class="card"><div class="row"><div class="emoji">${u.emoji}</div><div class="grow"><h3>${u.name}<span class="tag">Lv.${l}/${u.max}</span></h3><div class="mute">${u.desc}</div>
-        <div class="bar"><i style="width:${l/u.max*100}%"></i></div></div>
+      const l = lvl(u.id), mx = maxLevel(u), maxed = l>=mx, c = upCost(u);
+      return `<div class="card"><div class="row"><div class="emoji">${u.emoji}</div><div class="grow"><h3>${u.name}<span class="tag">Lv.${l}/${mx}</span></h3><div class="mute">${u.desc}</div>
+        <div class="bar"><i style="width:${l/mx*100}%"></i></div></div>
         <button class="upbtn" onclick="upgrade('${u.id}')" ${maxed||S.money<c?'disabled':''}>${maxed?'MAX':fmt(c)}</button></div></div>`;
     }).join('');
   },
