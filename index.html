@@ -44,7 +44,8 @@ header{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}
 /* chips */
 .chips{display:flex;gap:8px;padding:0 12px 10px;overflow-x:auto;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-#chips{position:relative;overflow:visible;z-index:5}
+#chips,#gtabs{position:relative;overflow:visible}
+#chips{z-index:6}#gtabs{z-index:5}
 .dd{width:100%;justify-content:space-between;padding:11px 14px;font-size:.95rem;color:#fff;background:var(--panel2)}
 .dd .l{display:flex;align-items:center;gap:8px}.dd .car{transition:transform .2s}.dd.open .car{transform:rotate(180deg)}
 .ddmenu{position:absolute;left:12px;right:12px;top:calc(100% - 6px);display:none;flex-direction:column;gap:4px;padding:6px;border-radius:14px;background:#0c1b30;border:1px solid var(--line);box-shadow:0 12px 30px #000a}
@@ -52,7 +53,6 @@ header{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}
 .ddmenu .chip{width:100%;flex:none;border:0;background:transparent}
 .ddmenu .chip.on{background:var(--grad-btn)}
 .chip.locked{opacity:.45;filter:grayscale(.8)}
-#gtabs .chip{flex:1;justify-content:center;padding:9px 6px}
 .chip{flex:none;display:flex;align-items:center;gap:6px;padding:9px 14px;min-height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--mute);font-weight:700;font-size:.85rem}
 .chip.on{color:#fff;background:var(--grad-btn);border-color:#4b9bff;box-shadow:0 0 14px #1d6fe066}
 
@@ -469,11 +469,14 @@ function render(){
   const chips = document.getElementById('chips'), gtabs = document.getElementById('gtabs');
   chips.style.display = tab==='shop' ? '' : 'none';
   gtabs.style.display = tab==='shop' && filter==='store' ? '' : 'none';
-  gtabs.innerHTML = GROUPS.map(g=>{ const lk = !grpUnlocked(g);
-    return `<button class="chip ${g.id===group?'on':''} ${lk?'locked':''}" onclick="setGroup('${g.id}')">${lk?ico('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'):''}${g.name}</button>`; }).join('');
-  const cur = CATS.find(c=>c[0]===filter), wasOpen = ddOpen;
-  chips.innerHTML = `<button class="chip dd ${wasOpen?'open':''}" onclick="toggleDD(event)"><span class="l">${ico(cur[2])}${cur[1]}</span><svg class="car" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-    <div class="ddmenu ${wasOpen?'open':''}">${CATS.map(([id,l,d])=>`<button class="chip ${id===filter?'on':''}" onclick="setFilter('${id}')">${ico(d)}${l}</button>`).join('')}</div>`;
+  const lockI = ico('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>');
+  const dd = (id, items, curId, fn) => {
+    const cur = items.find(x=>x.id===curId), open = ddOpen===id;
+    return `<button class="chip dd ${open?'open':''}" onclick="toggleDD(event,'${id}')"><span class="l">${cur.icon}${cur.label}</span><svg class="car" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="ddmenu ${open?'open':''}">${items.map(x=>`<button class="chip ${x.id===curId?'on':''} ${x.locked?'locked':''}" onclick="${fn}('${x.id}')">${x.locked?lockI:x.icon}${x.label}</button>`).join('')}</div>`;
+  };
+  gtabs.innerHTML = dd('g', GROUPS.map(g=>({id:g.id,label:g.name,icon:'',locked:!grpUnlocked(g)})), group, 'setGroup');
+  chips.innerHTML = dd('c', CATS.map(([id,l,d])=>({id,label:l,icon:ico(d)})), filter, 'setFilter');
   document.getElementById('nav').innerHTML = TABS.map(([id,l,i])=>`<button class="${id===tab?'on':''}" onclick="setTab('${id}')">${i}${l}</button>`).join('');
   const main = document.getElementById('main'), top = main.scrollTop;
   main.innerHTML = views[tab]();
@@ -493,13 +496,14 @@ function closeTutorial(){
 }
 function setGroup(id){
   const g = grpOf(id);
-  if(!grpUnlocked(g)) return toast(lockMsg(g));
+  ddOpen = null;
+  if(!grpUnlocked(g)){ render(); return toast(lockMsg(g)); }
   group = id; render();
 }
-let ddOpen = false;
-function toggleDD(e){ e.stopPropagation(); ddOpen = !ddOpen; render(); }
-function setFilter(f){ filter = f; ddOpen = false; render(); }
-document.addEventListener('click', ()=>{ if(ddOpen){ ddOpen = false; render(); } });
+let ddOpen = null;
+function toggleDD(e,id){ e.stopPropagation(); ddOpen = ddOpen===id ? null : id; render(); }
+function setFilter(f){ filter = f; ddOpen = null; render(); }
+document.addEventListener('click', ()=>{ if(ddOpen){ ddOpen = null; render(); } });
 function toast(m){
   const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show');
   clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove('show'), 3500);
