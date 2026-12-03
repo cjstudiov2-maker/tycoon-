@@ -437,7 +437,8 @@ function repCard(){
 const views = {
   shop(){
     let h = '';
-    if(filter==='store') grpOf(group).items.forEach(p=>{ h += itemCard(p); });
+    if(filter==='store' && storeType!=='electronic') h += `<div class="card"><h3>${STORE_TYPES.find(t=>t[0]===storeType)[1]}</h3><div class="mute">Coming soon! Items for this store will be added later.</div></div>`;
+    else if(filter==='store') grpOf(group).items.forEach(p=>{ h += itemCard(p); });
     else h += `<div class="card"><h3>${CATS.find(c=>c[0]===filter)[1]}</h3><div class="mute">Coming soon! New things to buy and earn from will be added here later.</div></div>`;
     h += `<button class="banner" onclick="setTab('upgrades')"><div class="ico">${ico('<path d="M4 9l1-5h14l1 5M4 9v11h16V9M10 20v-5h4v5"/>')}</div>
       <div class="grow"><b>EXPAND YOUR SHOP</b><span>Buy upgrades and boost your income!</span></div><span style="font-size:1.6rem">›</span></button>`;
@@ -474,11 +475,12 @@ function render(){
   gtabs.style.display = tab==='shop' && filter==='store' ? '' : 'none';
   const lockI = ico('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>');
   const dd = (id, items, curId, fn) => {
+    if(!items.length) return `<div class="ddw"><button class="chip dd" disabled style="opacity:.5"><span class="l">Empty</span></button></div>`;
     const cur = items.find(x=>x.id===curId), open = ddOpen===id;
     return `<div class="ddw"><button class="chip dd ${open?'open':''}" onclick="toggleDD(event,'${id}')"><span class="l">${cur.icon}${cur.label}</span><svg class="car" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="ddmenu ${open?'open':''}">${items.map(x=>`<button class="chip ${x.id===curId?'on':''} ${x.locked?'locked':''}" onclick="${fn}('${x.id}')">${x.locked?lockI:x.icon}${x.label}</button>`).join('')}</div></div>`;
   };
-  gtabs.innerHTML = dd('s', STORE_TYPES.map(([id,label])=>({id,label,icon:''})), storeType, 'setStoreType') + dd('g', GROUPS.map(g=>({id:g.id,label:g.name,icon:'',locked:!grpUnlocked(g)})), group, 'setGroup');
+  gtabs.innerHTML = dd('s', STORE_TYPES.map(([id,label])=>({id,label,icon:''})), storeType, 'setStoreType') + dd('g', (storeType==='electronic'?GROUPS:[]).map(g=>({id:g.id,label:g.name,icon:'',locked:!grpUnlocked(g)})), group, 'setGroup');
   chips.innerHTML = dd('c', CATS.map(([id,l,d])=>({id,label:l,icon:ico(d)})), filter, 'setFilter');
   document.getElementById('nav').innerHTML = TABS.map(([id,l,i])=>`<button class="${id===tab?'on':''}" onclick="setTab('${id}')">${i}${l}</button>`).join('');
   const main = document.getElementById('main'), top = main.scrollTop;
