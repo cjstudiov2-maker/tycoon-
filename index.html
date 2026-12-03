@@ -44,6 +44,13 @@ header{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}
 /* chips */
 .chips{display:flex;gap:8px;padding:0 12px 10px;overflow-x:auto;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+#chips{position:relative;overflow:visible;z-index:5}
+.dd{width:100%;justify-content:space-between;padding:11px 14px;font-size:.95rem;color:#fff;background:var(--panel2)}
+.dd .l{display:flex;align-items:center;gap:8px}.dd .car{transition:transform .2s}.dd.open .car{transform:rotate(180deg)}
+.ddmenu{position:absolute;left:12px;right:12px;top:calc(100% - 6px);display:none;flex-direction:column;gap:4px;padding:6px;border-radius:14px;background:#0c1b30;border:1px solid var(--line);box-shadow:0 12px 30px #000a}
+.ddmenu.open{display:flex}
+.ddmenu .chip{width:100%;flex:none;border:0;background:transparent}
+.ddmenu .chip.on{background:var(--grad-btn)}
 .chip.locked{opacity:.45;filter:grayscale(.8)}
 #gtabs .chip{flex:1;justify-content:center;padding:9px 6px}
 .chip{flex:none;display:flex;align-items:center;gap:6px;padding:9px 14px;min-height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--mute);font-weight:700;font-size:.85rem}
@@ -464,7 +471,9 @@ function render(){
   gtabs.style.display = tab==='shop' && filter==='store' ? '' : 'none';
   gtabs.innerHTML = GROUPS.map(g=>{ const lk = !grpUnlocked(g);
     return `<button class="chip ${g.id===group?'on':''} ${lk?'locked':''}" onclick="setGroup('${g.id}')">${lk?ico('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'):''}${g.name}</button>`; }).join('');
-  chips.innerHTML = CATS.map(([id,l,d])=>`<button class="chip ${id===filter?'on':''}" onclick="setFilter('${id}')">${ico(d)}${l}</button>`).join('');
+  const cur = CATS.find(c=>c[0]===filter), wasOpen = ddOpen;
+  chips.innerHTML = `<button class="chip dd ${wasOpen?'open':''}" onclick="toggleDD(event)"><span class="l">${ico(cur[2])}${cur[1]}</span><svg class="car" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="ddmenu ${wasOpen?'open':''}">${CATS.map(([id,l,d])=>`<button class="chip ${id===filter?'on':''}" onclick="setFilter('${id}')">${ico(d)}${l}</button>`).join('')}</div>`;
   document.getElementById('nav').innerHTML = TABS.map(([id,l,i])=>`<button class="${id===tab?'on':''}" onclick="setTab('${id}')">${i}${l}</button>`).join('');
   const main = document.getElementById('main'), top = main.scrollTop;
   main.innerHTML = views[tab]();
@@ -487,7 +496,10 @@ function setGroup(id){
   if(!grpUnlocked(g)) return toast(lockMsg(g));
   group = id; render();
 }
-function setFilter(f){ filter = f; render(); }
+let ddOpen = false;
+function toggleDD(e){ e.stopPropagation(); ddOpen = !ddOpen; render(); }
+function setFilter(f){ filter = f; ddOpen = false; render(); }
+document.addEventListener('click', ()=>{ if(ddOpen){ ddOpen = false; render(); } });
 function toast(m){
   const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show');
   clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove('show'), 3500);
