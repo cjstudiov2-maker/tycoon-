@@ -152,7 +152,7 @@ nav button.on svg{color:var(--cyan)}
 'use strict';
 /* ===== Data (extend these tables to add content) ===== */
 const PHONES = [
-  {id:'flip',  name:'Old Flip Phone',  cat:'budget',  tagline:'Budget Classic',   specs:['16MB','Keypad','Tough'],              c:['#8a8f98','#4b4f57'], s:['#1b2a40','#2d4a6b'], cost:20,  price:35,   unlock:0},
+  {id:'flip',  name:'Old Flip Phone', names:['Totorola TAC 900X','Totorola Stars','Dricsson T80','Totorola V80','Yanyo 350','Iyocera 1135','Damkung X326','LV 6000','Totorola VAZR','kokia 6620','Kony Dricsson Z55i','Elackmerry 5540'],  cat:'budget',  tagline:'Budget Classic',   specs:['16MB','Keypad','Tough'],              c:['#8a8f98','#4b4f57'], s:['#1b2a40','#2d4a6b'], cost:20,  price:35,   unlock:0},
   {id:'budget',name:'Budget Droid',    cat:'budget',  tagline:'Budget Value',     specs:['64GB','Octa-core','HD Display'],     c:['#6b7280','#2b3038'], s:['#12304f','#2a6aa8'], cost:60,  price:100,  unlock:0},
   {id:'mid',   name:'Mid-Range Phone', cat:'mid',     tagline:'Mid-Range Power',  specs:['128GB','Tensor Chip','OLED Display'],c:['#6fa89a','#2f4f48'], s:['#0b3b46','#19b3a6'], cost:150, price:240,  unlock:0},
   {id:'pro',   name:'Pro Smartphone',  cat:'premium', tagline:'Premium Flagship', specs:['256GB','Pro Chip','Titanium Build'], c:['#5a6a88','#1e2a44'], s:['#0a2a7a','#3a7bff'], cost:400, price:620,  unlock:1},
@@ -224,13 +224,15 @@ const lvl = id => S.up[id] || 0;
 const BASE_STOCK = 100, AUTO_LEVEL = 10, AUTO_BATCH = 5;
 const stockMax = () => BASE_STOCK + lvl('storage') * 10;
 const shopLevel = () => S.shop || 1;
+/* Items with a `names` list change name every 10 levels (last name is kept after that) */
+const dispName = p => p.names ? p.names[Math.min(Math.floor(pLvl(p.id)/10), p.names.length-1)] : p.name;
 const grpOf = id => GROUPS.find(g=>g.id===id);
 const grpUnlocked = g => shopLevel() >= g.shop;
 const isUnlocked = p => grpUnlocked(grpOf(p.grp)) && (p.unlock||0) <= tier();
 const unlocked = () => ITEMS.filter(isUnlocked);
 const shopMissing = n => {
   const prev = GROUPS[n-2];
-  return prev.items.filter(p=>pLvl(p.id) < REQ_ITEM_LEVEL).map(p=>p.name+' Lv.'+REQ_ITEM_LEVEL+(isUnlocked(p)?'':' (unlock it first)'));
+  return prev.items.filter(p=>pLvl(p.id) < REQ_ITEM_LEVEL).map(p=>dispName(p)+' Lv.'+REQ_ITEM_LEVEL+(isUnlocked(p)?'':' (unlock it first)'));
 };
 const lockMsg = g => {
   const n = g.shop, prev = GROUPS[n-2];
@@ -272,14 +274,14 @@ function levelUp(id){
   const p = ITEMS.find(x=>x.id===id), c = levelCost(p);
   if(S.money<c) return toast('Not enough money');
   S.money -= c; S.lv[id] = pLvl(id)+1;
-  addLog(p.name+' reached Lv.'+pLvl(id));
+  addLog(dispName(p)+' reached Lv.'+pLvl(id));
   render(); save();
 }
 function buyAuto(id){
   const p = ITEMS.find(x=>x.id===id), c = autoCost(p);
   if(pLvl(id)<AUTO_LEVEL || S.auto[id] || S.money<c) return toast('Not enough money');
   S.money -= c; S.auto[id] = true;
-  addLog('Auto Stock enabled for '+p.name);
+  addLog('Auto Stock enabled for '+dispName(p));
   render(); save();
 }
 function upgradeShop(){
@@ -351,14 +353,14 @@ const phoneArt = (p, locked) => p.grp!=='phones' ? `<div class="phone gear ${loc
 const itemCard = p => {
   let h = '';
       if(!isUnlocked(p)){
-        h += `<div class="card row">${phoneArt(p,true)}<div class="grow"><h3>🔒 ${p.name}</h3><div class="mute">${grpUnlocked(grpOf(p.grp)) ? 'Needs Shop Display Lv.'+p.unlock : 'Needs Store Upgrade Level '+grpOf(p.grp).shop}</div></div></div>`;
+        h += `<div class="card row">${phoneArt(p,true)}<div class="grow"><h3>🔒 ${dispName(p)}</h3><div class="mute">${grpUnlocked(grpOf(p.grp)) ? 'Needs Shop Display Lv.'+p.unlock : 'Needs Store Upgrade Level '+grpOf(p.grp).shop}</div></div></div>`;
         return h;
       }
       const c = buyCost(p), s = sellPrice(p), have = S.stock[p.id]||0, m = marketMult(p.id);
       const trend = m>1.03 ? ' <span class="up">▲</span>' : m<0.97 ? ' <span class="down">▼</span>' : '';
       const pf = s-c, pct = (pf/c*100).toFixed(1);
       h += `<div class="card rel"><div class="info">${phoneArt(p)}
-        <div class="main"><h3>${p.name}${trend}</h3><div class="cat">${p.tagline}</div>
+        <div class="main"><h3>${dispName(p)}${trend}</h3><div class="cat">${p.tagline}</div>
           <div class="specs">${p.specs.map(x=>`<span class="spec">${x}</span>`).join('')}</div></div>
         <div class="prices"><div><small>BUY PRICE</small><b class="buy">${fmt(c)}</b></div>
           <div><small>PROFIT</small><b class="pf" style="${pf<0?'color:var(--red)':''}">${fmt(pf)} (${pct}%)</b></div>
