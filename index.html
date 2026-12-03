@@ -105,6 +105,7 @@ button:disabled{background:var(--panel2);color:#4d6280;border-color:var(--line);
 .upbtn{min-width:78px}
 #log{font-size:.8rem;color:var(--mute);max-height:130px;overflow-y:auto;margin-top:6px}
 #log div{padding:3px 0;border-bottom:1px solid #12263f}
+.stars{display:flex;justify-content:center;gap:8px;font-size:2.2rem;margin:6px 0 10px}.star{position:relative;color:#2a3a52;line-height:1}.star i{position:absolute;left:0;top:0;overflow:hidden;color:#ffd23f;font-style:normal;white-space:nowrap}
 .stat{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #12263f;font-size:.9rem}
 .stat span{color:var(--mute)}.stat b{color:var(--text)}
 button.ghost{background:var(--panel2);border-color:var(--line);color:var(--red);margin-top:12px;width:100%}
@@ -198,11 +199,23 @@ const UPGRADES = [
   {id:'supplier', name:'Supplier Deal', emoji:'🚚', desc:'-3% buy cost', base:300, mult:1.8, max:10},
   {id:'display',  name:'Shop Display',  emoji:'✨', desc:'Unlocks higher-tier phones', base:600, mult:3, max:2}
 ];
+/* Reputation: 100 sales = 1 point. Star i is full at `at` points; every 5 points earned while working on it queue `temp` one-time customers */
+const SALES_PER_POINT = 100;
+const STARS = [{at:1000,temp:1},{at:3000,temp:3},{at:5000,temp:5},{at:7000,temp:10},{at:10000,temp:10}];
+const repPoints = () => Math.floor(S.sold/SALES_PER_POINT);
+const starFor = pts => { const i = STARS.findIndex(s=>pts<=s.at); return i<0 ? STARS.length-1 : i; };
+function awardRep(){
+  const pts = repPoints();
+  while(S.repAwarded < pts){
+    S.repAwarded++;
+    S.tempQ += STARS[starFor(S.repAwarded)].temp/5;
+  }
+}
 const SAVE_KEY = 'phoneTycoonSave_v1';
 const DAY_MS = 10*60*1000, TICK_MS = 3000, AUTOSAVE_MS = 5000;
 
 /* ===== State ===== */
-const fresh = () => ({v:1, money:500, day:1, stock:{}, up:{}, lv:{}, auto:{}, shop:1, tut:false, dayMs:0, sold:0, earned:0, market:{}, log:[], t:Date.now()});
+const fresh = () => ({v:1, money:500, day:1, stock:{}, up:{}, lv:{}, auto:{}, shop:1, tut:false, dayMs:0, sold:0, repAwarded:0, tempQ:0, earned:0, market:{}, log:[], t:Date.now()});
 let S = load();
 
 function load(){
@@ -213,6 +226,8 @@ function load(){
       ['stock','up','lv','auto','market'].forEach(k=>{ if(!o[k] || typeof o[k]!=='object') o[k] = f[k]; });
       if(!Array.isArray(o.log)) o.log = [];
       if(!(o.money >= 0)) o.money = f.money;
+      if(d.repAwarded===undefined) o.repAwarded = Math.floor((o.sold||0)/SALES_PER_POINT);
+      if(!(o.tempQ >= 0)) o.tempQ = 0;
       return o;
     }
   }catch(e){}
@@ -268,7 +283,7 @@ function sell(id, qty){
   qty = Math.min(qty, have);
   if(qty<=0) return toast('None in stock');
   const gain = sellPrice(p)*qty;
-  S.money += gain; S.earned += gain; S.sold += qty; S.stock[id] = have-qty;
+  S.money += gain; S.earned += gain; S.sold += qty; S.stock[id] = have-qty; awardRep();
   render(); save();
 }
 function levelUp(id){
@@ -318,7 +333,9 @@ function tick(){
     const q = Math.min(AUTO_BATCH, stockMax()-(S.stock[p.id]||0), Math.floor(S.money/c));
     if(q>0){ S.money -= c*q; S.stock[p.id] = (S.stock[p.id]||0)+q; }
   });
-  let n = demand() + (Math.random()<0.5 ? 1 : 0), sales = 0, gain = 0;
+  let n = demand() + (Math.random()<0.5 ? 1 : 0), sales = 0, gain = 0, temps = 0;
+  for(let i=Math.floor(S.tempQ); i>0; i--) if(Math.random()<0.6){ temps++; S.tempQ--; }
+  n += temps;
   const ids = Object.keys(S.stock).filter(k=>S.stock[k]>0);
   while(n-- > 0 && ids.length){
     const id = ids[Math.floor(Math.random()*ids.length)];
@@ -328,6 +345,8 @@ function tick(){
     const price = Math.round(sellPrice(p) * (0.85 + Math.random()*0.15));
     S.stock[id]--; S.money += price; S.earned += price; S.sold++; sales++; gain += price;
   }
+  awardRep();
+  if(temps) addLog('⭐ '+temps+' temporary customer'+(temps>1?'s':'')+' dropped by');
   if(sales) addLog('Day '+S.day+': sold '+sales+' item'+(sales>1?'s':'')+' for '+fmt(gain));
   render(); save();
 }
@@ -390,6 +409,21 @@ const shopCard = () => {
   return `<div class="card"><div class="row"><div class="emoji">🏬</div><div class="grow"><h3>Store Level<span class="tag">Lv.${lv}/4</span></h3>${body}</div>
     <button class="upbtn" onclick="upgradeShop()" ${miss.length||S.money<SHOP_COSTS[n]?'disabled':''}>${fmt(SHOP_COSTS[n])}</button></div></div>`;
 };
+function repCard(){
+  const pts = repPoints(), cur = Math.min(starFor(pts), STARS.length-1);
+  const stars = STARS.map((s,i)=>{
+    const lo = i? STARS[i-1].at : 0;
+    const f = Math.max(0, Math.min(1, (pts-lo)/(s.at-lo)))*100;
+    return `<span class="star"><i style="width:${f}%">★</i>★</span>`;
+  }).join('');
+  const done = pts >= STARS[STARS.length-1].at, lo = cur? STARS[cur-1].at : 0, nx = STARS[cur];
+  return `<div class="card"><h3>Reputation</h3><div class="stars">${stars}</div>
+    <div class="stat"><span>Reputation points</span><b>${pts.toLocaleString()}</b></div>
+    <div class="stat"><span>${done?'Max reputation':'Next star ('+(cur+1)+'/5)'}</span><b>${done?'★★★★★':(pts-lo).toLocaleString()+' / '+(nx.at-lo).toLocaleString()}</b></div>
+    <div class="stat"><span>Bonus</span><b>${nx.temp} temp customer${nx.temp>1?'s':''} / 5 pts</b></div>
+    <div class="stat"><span>Waiting customers</span><b>${Math.floor(S.tempQ)}</b></div>
+    <div class="mute">Every ${SALES_PER_POINT} sales = 1 point (${SALES_PER_POINT-S.sold%SALES_PER_POINT} to next).</div></div>`;
+}
 const views = {
   shop(){
     let h = '';
@@ -414,6 +448,7 @@ const views = {
       <div class="stat"><span>Total revenue</span><b>${fmt(S.earned)}</b></div>
       <div class="stat"><span>Customers per visit</span><b>~${demand()}</b></div>
       <div class="stat"><span>Capacity</span><b>${capacity()}</b></div>
+      </div>${repCard()}<div class="card">
       <button class="ghost" onclick="resetGame()">Reset game</button></div>`;
   }
 };
