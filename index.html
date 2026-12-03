@@ -164,31 +164,31 @@ nav button.on svg{color:var(--cyan)}
 'use strict';
 /* ===== Data (extend these tables to add content) ===== */
 const PHONES = [
-  {id:'flip',  name:'Old Flip Phone', names:['Totorola TAC 900X','Totorola Stars','Dricsson T80','Totorola V80','Yanyo 350','Iyocera 1135','Damkung X326','LV 6000','Totorola VAZR','kokia 6620','Kony Dricsson Z55i','Elackmerry 5540'], img:'flip-phone-small.png',  cat:'budget',  tagline:'Budget Classic',   specs:['16MB','Keypad','Tough'],              c:['#8a8f98','#4b4f57'], s:['#1b2a40','#2d4a6b'], cost:20,  price:35,   unlock:0},
-  {id:'budget',name:'Budget Droid',    cat:'budget',  tagline:'Budget Value',     specs:['64GB','Octa-core','HD Display'],     c:['#6b7280','#2b3038'], s:['#12304f','#2a6aa8'], cost:60,  price:100,  unlock:0},
-  {id:'mid',   name:'Mid-Range Phone', cat:'mid',     tagline:'Mid-Range Power',  specs:['128GB','Tensor Chip','OLED Display'],c:['#6fa89a','#2f4f48'], s:['#0b3b46','#19b3a6'], cost:150, price:240,  unlock:0},
-  {id:'pro',   name:'Pro Smartphone',  cat:'premium', tagline:'Premium Flagship', specs:['256GB','Pro Chip','Titanium Build'], c:['#5a6a88','#1e2a44'], s:['#0a2a7a','#3a7bff'], cost:400, price:620,  unlock:1},
-  {id:'fold',  name:'Foldable X',      cat:'premium', tagline:'Premium Foldable', specs:['512GB','Snapdragon','120Hz Display'],c:['#4a4a52','#1a1a20'], s:['#2b1a6b','#8a5cff'], cost:900, price:1400, unlock:2, fold:true}
+  {id:'flip',  name:'Old Flip Phone', names:['Totorola TAC 900X','Totorola Stars','Dricsson T80','Totorola V80','Yanyo 350','Iyocera 1135','Damkung X326','LV 6000','Totorola VAZR','kokia 6620','Kony Dricsson Z55i','Elackmerry 5540'], img:'flip-phone-small.png',  cat:'budget',  tagline:'Budget Classic',   specs:['16MB','Keypad','Tough'],              c:['#8a8f98','#4b4f57'], s:['#1b2a40','#2d4a6b'], cost:20,  price:30,   lvMult:0.4, unlock:0},
+  {id:'budget',name:'Budget Droid',    cat:'budget',  tagline:'Budget Value',     specs:['64GB','Octa-core','HD Display'],     c:['#6b7280','#2b3038'], s:['#12304f','#2a6aa8'], cost:60,  price:88,   unlock:0},
+  {id:'mid',   name:'Mid-Range Phone', cat:'mid',     tagline:'Mid-Range Power',  specs:['128GB','Tensor Chip','OLED Display'],c:['#6fa89a','#2f4f48'], s:['#0b3b46','#19b3a6'], cost:150, price:210,  lvMult:0.5, unlock:0},
+  {id:'pro',   name:'Pro Smartphone',  cat:'premium', tagline:'Premium Flagship', specs:['256GB','Pro Chip','Titanium Build'], c:['#5a6a88','#1e2a44'], s:['#0a2a7a','#3a7bff'], cost:400, price:560,  unlock:1},
+  {id:'fold',  name:'Foldable X',      cat:'premium', tagline:'Premium Foldable', specs:['512GB','Snapdragon','120Hz Display'],c:['#4a4a52','#1a1a20'], s:['#2b1a6b','#8a5cff'], cost:900, price:1250, unlock:2, fold:true}
 ];
 const HEADPHONES = [
-  {id:'wired',  kind:'audio', emoji:'🎧', name:'Wired Earbuds',  cat:'budget',  tagline:'Budget Basics',     specs:['3.5mm','Mic','Tangle-free'],           c:['#7b8494','#3a404c'], s:['#1b2a40','#2d4a6b'], cost:8,    price:14},
-  {id:'btbuds', kind:'audio', emoji:'🎧', name:'Bluetooth Buds', cat:'budget',  tagline:'Budget Wireless',   specs:['BT 5.0','20h Battery','Case'],         c:['#7a8ea8','#33445c'], s:['#12304f','#2a6aa8'], cost:35,   price:58},
-  {id:'sport',  kind:'audio', emoji:'🎧', name:'Sport Neckband', cat:'mid',     tagline:'Mid-Range Active',  specs:['IPX5','30h Battery','Bass+'],          c:['#5fa89a','#2a4f48'], s:['#0b3b46','#19b3a6'], cost:70,   price:115},
-  {id:'anc',    kind:'audio', emoji:'🎧', name:'ANC Over-Ear',   cat:'mid',     tagline:'Mid-Range Comfort', specs:['Active ANC','40h Battery','Foldable'], c:['#6a6fa8','#2b2f58'], s:['#1a1f5c','#5a63e8'], cost:180,  price:290},
-  {id:'studio', kind:'audio', emoji:'🎧', name:'Studio Pro',     cat:'premium', tagline:'Premium Studio',    specs:['Hi-Res','Planar Driver','Leather'],    c:['#8a6a4a','#3a2a1a'], s:['#3a2208','#d08a2a'], cost:450,  price:700},
-  {id:'audio',  kind:'audio', emoji:'🎧', name:'Audiophile Max', cat:'premium', tagline:'High-End Flagship', specs:['Lossless','Spatial Audio','Titanium'], c:['#4a4a52','#1a1a20'], s:['#2b1a6b','#8a5cff'], cost:1100, price:1700}
+  {id:'wired',  kind:'audio', emoji:'🎧', name:'Wired Earbuds',  cat:'budget',  tagline:'Budget Basics',     specs:['3.5mm','Mic','Tangle-free'],           c:['#7b8494','#3a404c'], s:['#1b2a40','#2d4a6b'], cost:8,    price:12, lvMult:0.4},
+  {id:'btbuds', kind:'audio', emoji:'🎧', name:'Bluetooth Buds', cat:'budget',  tagline:'Budget Wireless',   specs:['BT 5.0','20h Battery','Case'],         c:['#7a8ea8','#33445c'], s:['#12304f','#2a6aa8'], cost:35,   price:50, lvMult:0.5},
+  {id:'sport',  kind:'audio', emoji:'🎧', name:'Sport Neckband', cat:'mid',     tagline:'Mid-Range Active',  specs:['IPX5','30h Battery','Bass+'],          c:['#5fa89a','#2a4f48'], s:['#0b3b46','#19b3a6'], cost:70,   price:98, lvMult:0.5},
+  {id:'anc',    kind:'audio', emoji:'🎧', name:'ANC Over-Ear',   cat:'mid',     tagline:'Mid-Range Comfort', specs:['Active ANC','40h Battery','Foldable'], c:['#6a6fa8','#2b2f58'], s:['#1a1f5c','#5a63e8'], cost:180,  price:250},
+  {id:'studio', kind:'audio', emoji:'🎧', name:'Studio Pro',     cat:'premium', tagline:'Premium Studio',    specs:['Hi-Res','Planar Driver','Leather'],    c:['#8a6a4a','#3a2a1a'], s:['#3a2208','#d08a2a'], cost:450,  price:620},
+  {id:'audio',  kind:'audio', emoji:'🎧', name:'Audiophile Max', cat:'premium', tagline:'High-End Flagship', specs:['Lossless','Spatial Audio','Titanium'], c:['#4a4a52','#1a1a20'], s:['#2b1a6b','#8a5cff'], cost:1100, price:1500}
 ];
 const TABLETS = [
-  {id:'kidtab', emoji:'📋', name:'Kids Tab',  cat:'budget',  tagline:'Budget Starter',   specs:['32GB','8" Screen','Rugged Case'],     c:['#d0708a','#6a2a3e'], s:['#4a1530','#e0568a'], cost:90,   price:150},
-  {id:'litetab',emoji:'📋', name:'Lite Tab',  cat:'budget',  tagline:'Budget Everyday',  specs:['64GB','10" Screen','Dual Speakers'],  c:['#7a8ea8','#33445c'], s:['#12304f','#2a6aa8'], cost:200,  price:330},
-  {id:'airtab', emoji:'📋', name:'Air Tab',   cat:'mid',     tagline:'Mid-Range Slim',   specs:['128GB','11" OLED','Stylus'],          c:['#5fa89a','#2a4f48'], s:['#0b3b46','#19b3a6'], cost:480,  price:780},
-  {id:'protab', emoji:'📋', name:'Pro Tab',   cat:'premium', tagline:'Premium Powerhouse',specs:['512GB','12.9" Mini-LED','Keyboard'], c:['#5a6a88','#1e2a44'], s:['#0a2a7a','#3a7bff'], cost:1000, price:1600}
+  {id:'kidtab', emoji:'📋', name:'Kids Tab',  cat:'budget',  tagline:'Budget Starter',   specs:['32GB','8" Screen','Rugged Case'],     c:['#d0708a','#6a2a3e'], s:['#4a1530','#e0568a'], cost:90,   price:128, lvMult:0.5},
+  {id:'litetab',emoji:'📋', name:'Lite Tab',  cat:'budget',  tagline:'Budget Everyday',  specs:['64GB','10" Screen','Dual Speakers'],  c:['#7a8ea8','#33445c'], s:['#12304f','#2a6aa8'], cost:200,  price:284, lvMult:0.5},
+  {id:'airtab', emoji:'📋', name:'Air Tab',   cat:'mid',     tagline:'Mid-Range Slim',   specs:['128GB','11" OLED','Stylus'],          c:['#5fa89a','#2a4f48'], s:['#0b3b46','#19b3a6'], cost:480,  price:670},
+  {id:'protab', emoji:'📋', name:'Pro Tab',   cat:'premium', tagline:'Premium Powerhouse',specs:['512GB','12.9" Mini-LED','Keyboard'], c:['#5a6a88','#1e2a44'], s:['#0a2a7a','#3a7bff'], cost:1000, price:1380}
 ];
 const LAPTOPS = [
-  {id:'netbook',emoji:'💻', name:'Netbook Go',      cat:'budget',  tagline:'Budget Portable',   specs:['128GB','11" HD','8h Battery'],       c:['#7b8494','#3a404c'], s:['#1b2a40','#2d4a6b'], cost:250,  price:400},
-  {id:'everyday',emoji:'💻',name:'Everyday Laptop', cat:'mid',     tagline:'Mid-Range Workhorse',specs:['512GB SSD','15" FHD','16GB RAM'],   c:['#6a6fa8','#2b2f58'], s:['#1a1f5c','#5a63e8'], cost:550,  price:880},
-  {id:'creator',emoji:'💻', name:'Creator Pro',     cat:'premium', tagline:'Premium Creator',   specs:['1TB SSD','16" 4K','Pro GPU'],        c:['#8a8f98','#3b3f47'], s:['#0a2a7a','#3a7bff'], cost:1300, price:2050},
-  {id:'gaming', emoji:'💻', name:'Gaming Beast',    cat:'premium', tagline:'Premium Gaming',    specs:['2TB SSD','240Hz','RTX Graphics'],    c:['#4a4a52','#1a1a20'], s:['#5a0a2a','#ff3a6a'], cost:2200, price:3500}
+  {id:'netbook',emoji:'💻', name:'Netbook Go',      cat:'budget',  tagline:'Budget Portable',   specs:['128GB','11" HD','8h Battery'],       c:['#7b8494','#3a404c'], s:['#1b2a40','#2d4a6b'], cost:250,  price:350, lvMult:0.5},
+  {id:'everyday',emoji:'💻',name:'Everyday Laptop', cat:'mid',     tagline:'Mid-Range Workhorse',specs:['512GB SSD','15" FHD','16GB RAM'],   c:['#6a6fa8','#2b2f58'], s:['#1a1f5c','#5a63e8'], cost:550,  price:760, lvMult:0.6},
+  {id:'creator',emoji:'💻', name:'Creator Pro',     cat:'premium', tagline:'Premium Creator',   specs:['1TB SSD','16" 4K','Pro GPU'],        c:['#8a8f98','#3b3f47'], s:['#0a2a7a','#3a7bff'], cost:1300, price:1760},
+  {id:'gaming', emoji:'💻', name:'Gaming Beast',    cat:'premium', tagline:'Premium Gaming',    specs:['2TB SSD','240Hz','RTX Graphics'],    c:['#4a4a52','#1a1a20'], s:['#5a0a2a','#ff3a6a'], cost:2200, price:2970}
 ];
 /* Categories shown as tabs. A group unlocks at store level `shop`; that upgrade needs every item of the previous group at Lv.10. */
 const GROUPS = [
@@ -203,14 +203,14 @@ const SHOP_COSTS = {2:25000, 3:100000, 4:400000};
 const REQ_ITEM_LEVEL = 10;
 const CATS = [['store','Store','<path d="M6 8h12l-1 12H7L6 8zM9 8a3 3 0 0 1 6 0"/>'],['realestate','Real Estate','<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'],['transport','Transportation','<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'],['business','Business','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>']];
 const UPGRADES = [
-  {id:'storage',  name:'Storage Space', emoji:'📦', desc:'+10 max stock per phone', base:150, mult:1.6, max:20, perStore:20},
-  {id:'marketing',name:'Marketing',     emoji:'📣', desc:'More customers visit', base:200, mult:1.8, max:15},
-  {id:'haggle',   name:'Sales Skills',  emoji:'🤝', desc:'+4% sale price', base:250, mult:1.7, max:15},
-  {id:'supplier', name:'Supplier Deal', emoji:'🚚', desc:'-3% buy cost', base:300, mult:1.8, max:10},
+  {id:'storage',  name:'Storage Space', emoji:'📦', desc:'+10 max stock per item', base:200, mult:1.35, max:20, perStore:20},
+  {id:'marketing',name:'Marketing',     emoji:'📣', desc:'More customers visit (+1 every 2 levels)', base:300, mult:1.6, max:15},
+  {id:'haggle',   name:'Sales Skills',  emoji:'🤝', desc:'+2% sale price', base:400, mult:1.55, max:15},
+  {id:'supplier', name:'Supplier Deal', emoji:'🚚', desc:'-2% buy cost', base:500, mult:1.6, max:10},
   {id:'display',  name:'Shop Display',  emoji:'✨', desc:'Unlocks higher-tier phones', base:600, mult:3, max:2}
 ];
 /* Reputation: 100 sales = 1 point. Star i is full at `at` points; every 5 points earned while working on it queue `temp` one-time customers */
-const SALES_PER_POINT = 100;
+const SALES_PER_POINT = 100, MAX_TEMP_PER_TICK = 5, MAX_TEMP_QUEUE = 40;
 const STARS = [{at:1000,temp:1},{at:3000,temp:3},{at:5000,temp:5},{at:7000,temp:10},{at:10000,temp:10}];
 const repPoints = () => Math.floor(S.sold/SALES_PER_POINT);
 const starFor = pts => { const i = STARS.findIndex(s=>pts<=s.at); return i<0 ? STARS.length-1 : i; };
@@ -218,14 +218,26 @@ function awardRep(){
   const pts = repPoints();
   while(S.repAwarded < pts){
     S.repAwarded++;
-    S.tempQ += STARS[starFor(S.repAwarded)].temp/5;
+    S.tempQ = Math.min(MAX_TEMP_QUEUE, S.tempQ + STARS[starFor(S.repAwarded)].temp/5);
   }
+}
+/* Bills are paid automatically at the start of each day (paid as far as cash allows) */
+const TAX_RATE = 0.05;
+const billRent = () => 200 * shopLevel() * shopLevel();
+const billElec = () => 25 * unlocked().length + Math.round(used() * 0.2);
+const billTax = () => Math.round((S.dayRev||0) * TAX_RATE);
+function payBills(){
+  const b = {rent:billRent(), elec:billElec(), tax:billTax(), day:S.day};
+  let paid = 0;
+  ['rent','elec','tax'].forEach(k=>{ const p = Math.min(b[k], S.money); S.money -= p; S.bills[k] = (S.bills[k]||0)+p; paid += p; });
+  b.paid = paid; S.lastBill = b; S.dayRev = 0;
+  addLog('Day '+S.day+' bills paid: '+fmt(paid));
 }
 const SAVE_KEY = 'phoneTycoonSave_v1';
 const DAY_MS = 10*60*1000, TICK_MS = 3000, AUTOSAVE_MS = 5000;
 
 /* ===== State ===== */
-const fresh = () => ({v:1, money:500, day:1, stock:{}, up:{}, lv:{}, auto:{}, shop:1, tut:false, dayMs:0, sold:0, repAwarded:0, tempQ:0, earned:0, market:{}, log:[], t:Date.now()});
+const fresh = () => ({v:1, money:500, day:1, stock:{}, up:{}, lv:{}, auto:{}, shop:1, tut:false, dayMs:0, sold:0, repAwarded:0, tempQ:0, dayRev:0, bills:{rent:0,elec:0,tax:0}, lastBill:null, earned:0, market:{}, log:[], t:Date.now()});
 let S = load();
 
 function load(){
@@ -238,6 +250,8 @@ function load(){
       if(!(o.money >= 0)) o.money = f.money;
       if(d.repAwarded===undefined) o.repAwarded = Math.floor((o.sold||0)/SALES_PER_POINT);
       if(!(o.tempQ >= 0)) o.tempQ = 0;
+      if(!(o.dayRev >= 0)) o.dayRev = 0;
+      if(!o.bills || typeof o.bills!=='object') o.bills = f.bills;
       return o;
     }
   }catch(e){}
@@ -268,14 +282,14 @@ const lockMsg = g => {
 const capacity = () => stockMax() * unlocked().length;
 const used = () => Object.values(S.stock).reduce((a,b)=>a+b,0);
 const pLvl = id => S.lv[id] || 1;
-const levelCost = p => Math.round(p.cost * 3 * Math.pow(1.35, pLvl(p.id)-1));
-const levelBonus = p => 1 + 0.08 * (pLvl(p.id)-1);
-const autoCost = p => p.cost * 40;
-const demand = () => 1 + Math.floor(lvl('marketing') * 0.8) + (lvl('marketing') ? 1 : 0);
+const levelCost = p => Math.round(p.cost * 3 * (p.lvMult||1) * Math.pow(1.3, pLvl(p.id)-1));
+const levelBonus = p => 1 + 0.06 * (pLvl(p.id)-1);
+const autoCost = p => p.cost * ({budget:40, mid:60}[p.cat] || 80);
+const demand = () => 1 + Math.floor(lvl('marketing') / 2);
 const tier = () => lvl('display');
 const marketMult = id => S.market[id] || 1;
-const buyCost = p => Math.max(1, Math.round(p.cost * marketMult(p.id) * (1 - 0.03*lvl('supplier'))));
-const sellPrice = p => Math.round(p.price * marketMult(p.id) * (1 + 0.04*lvl('haggle')) * levelBonus(p));
+const buyCost = p => Math.max(1, Math.round(p.cost * marketMult(p.id) * (1 - 0.02*lvl('supplier'))));
+const sellPrice = p => Math.round(p.price * marketMult(p.id) * (1 + 0.02*lvl('haggle')) * levelBonus(p));
 const maxLevel = u => u.perStore ? u.perStore * shopLevel() : u.max;
 const upCost = u => Math.round(u.base * Math.pow(u.mult, lvl(u.id)));
 const fmt = n => '$' + Math.round(n).toLocaleString();
@@ -293,7 +307,7 @@ function sell(id, qty){
   qty = Math.min(qty, have);
   if(qty<=0) return toast('None in stock');
   const gain = sellPrice(p)*qty;
-  S.money += gain; S.earned += gain; S.sold += qty; S.stock[id] = have-qty; awardRep();
+  S.money += gain; S.earned += gain; S.dayRev = (S.dayRev||0)+gain; S.sold += qty; S.stock[id] = have-qty; awardRep();
   render(); save();
 }
 function levelUp(id){
@@ -332,10 +346,10 @@ function addLog(msg){ S.log.unshift(msg); S.log.length = Math.min(S.log.length, 
 function tick(){
   if(!document.getElementById('tutModal').hidden) return;
   S.dayMs = (S.dayMs||0) + TICK_MS;
-  if(S.dayMs >= DAY_MS){ S.day += Math.floor(S.dayMs/DAY_MS); S.dayMs %= DAY_MS; addLog('Day '+S.day+' begins'); }
+  if(S.dayMs >= DAY_MS){ S.day += Math.floor(S.dayMs/DAY_MS); S.dayMs %= DAY_MS; addLog('Day '+S.day+' begins'); payBills(); }
   PHONES.forEach(p=>{
-    const m = marketMult(p.id) * (0.9 + Math.random()*0.2);
-    S.market[p.id] = Math.min(1.4, Math.max(0.7, m + (1-m)*0.15));
+    const m = marketMult(p.id) * (0.95 + Math.random()*0.1);
+    S.market[p.id] = Math.min(1.15, Math.max(0.85, m + (1-m)*0.15));
   });
   ITEMS.forEach(p=>{
     if(!S.auto[p.id] || !isUnlocked(p)) return;
@@ -344,7 +358,7 @@ function tick(){
     if(q>0){ S.money -= c*q; S.stock[p.id] = (S.stock[p.id]||0)+q; }
   });
   let n = demand() + (Math.random()<0.5 ? 1 : 0), sales = 0, gain = 0, temps = 0;
-  for(let i=Math.floor(S.tempQ); i>0; i--) if(Math.random()<0.6){ temps++; S.tempQ--; }
+  for(let i=Math.min(Math.floor(S.tempQ), MAX_TEMP_PER_TICK); i>0; i--) if(Math.random()<0.6){ temps++; S.tempQ--; }
   n += temps;
   const ids = Object.keys(S.stock).filter(k=>S.stock[k]>0);
   while(n-- > 0 && ids.length){
@@ -353,7 +367,7 @@ function tick(){
     const p = ITEMS.find(x=>x.id===id);
     // customers pay a haggled price: 85%-100% of list
     const price = Math.round(sellPrice(p) * (0.85 + Math.random()*0.15));
-    S.stock[id]--; S.money += price; S.earned += price; S.sold++; sales++; gain += price;
+    S.stock[id]--; S.money += price; S.earned += price; S.dayRev = (S.dayRev||0)+price; S.sold++; sales++; gain += price;
   }
   awardRep();
   if(temps) addLog('⭐ '+temps+' temporary customer'+(temps>1?'s':'')+' dropped by');
@@ -366,6 +380,7 @@ let tab = 'shop', filter = 'store', group = 'phones';
 const ico = d => `<svg viewBox="0 0 24 24">${d}</svg>`;
 const TABS = [
   ['shop','SHOP',ico('<path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9a3 3 0 0 0 5.3 2A3 3 0 0 0 12 12a3 3 0 0 0 2.7-1A3 3 0 0 0 20 9M10 20v-5h4v5"/>')],
+  ['bills','BILLS',ico('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>')],
   ['upgrades','UPGRADES',ico('<path d="M5 19c0-5 4-11 14-14 0 10-6 14-11 14M5 19l-1 2 2-1M9 15l-3-1 2-3M9 15l1 3 3-2"/><circle cx="15" cy="9" r="1.2"/>')],
   ['stats','STATS',ico('<path d="M5 20v-6M11 20V8M17 20V4"/>')],
   ['tutorial','TUTORIAL',ico('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>')]
@@ -444,6 +459,13 @@ const views = {
       <div class="grow"><b>EXPAND YOUR SHOP</b><span>Buy upgrades and boost your income!</span></div><span style="font-size:1.6rem">›</span></button>`;
     h += `<div class="card"><h3>Activity</h3><div id="log">${S.log.map(l=>`<div>${l}</div>`).join('')||'<div>Customers arrive every few seconds. Stock up!</div>'}</div></div>`;
     return h;
+  },
+  bills(){
+    const rows = [['🏠','Rent','Charged daily, grows with Store Level',billRent(),'rent'],['💡','Electric bill','Per unlocked item + stock on shelves',billElec(),'elec'],['🧾','Sales tax',(TAX_RATE*100)+'% of the day\'s sales',billTax(),'tax']];
+    const lb = S.lastBill;
+    return `<div class="card"><h3>Daily Bills</h3><div class="mute">Paid automatically at the start of each day (every 10 min).</div></div>` +
+      rows.map(([e,n,d,v,k])=>`<div class="card"><div class="row"><div class="emoji">${e}</div><div class="grow"><h3>${n}</h3><div class="mute">${d}</div><div class="mute">Paid so far: ${fmt(S.bills[k]||0)}</div></div><div class="upbtn" style="text-align:center">${fmt(v)}<br><small>next</small></div></div></div>`).join('') +
+      `<div class="card"><h3>Last bill${lb?' (Day '+lb.day+')':''}</h3>${lb?`<div class="stat"><span>Rent</span><b>${fmt(lb.rent)}</b></div><div class="stat"><span>Electric</span><b>${fmt(lb.elec)}</b></div><div class="stat"><span>Sales tax</span><b>${fmt(lb.tax)}</b></div><div class="stat"><span>Total paid</span><b>${fmt(lb.paid)}</b></div>`:'<div class="mute">No bills yet.</div>'}</div>`;
   },
   upgrades(){
     return shopCard() + UPGRADES.map(u=>{
