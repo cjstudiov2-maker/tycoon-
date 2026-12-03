@@ -198,10 +198,10 @@ const UPGRADES = [
   {id:'display',  name:'Shop Display',  emoji:'✨', desc:'Unlocks higher-tier phones', base:600, mult:3, max:2}
 ];
 const SAVE_KEY = 'phoneTycoonSave_v1';
-const TICK_MS = 3000, AUTOSAVE_MS = 5000;
+const DAY_MS = 10*60*1000, TICK_MS = 3000, AUTOSAVE_MS = 5000;
 
 /* ===== State ===== */
-const fresh = () => ({v:1, money:500, day:1, stock:{}, up:{}, lv:{}, auto:{}, shop:1, tut:false, sold:0, earned:0, market:{}, log:[], t:Date.now()});
+const fresh = () => ({v:1, money:500, day:1, stock:{}, up:{}, lv:{}, auto:{}, shop:1, tut:false, dayMs:0, sold:0, earned:0, market:{}, log:[], t:Date.now()});
 let S = load();
 
 function load(){
@@ -303,7 +303,8 @@ function addLog(msg){ S.log.unshift(msg); S.log.length = Math.min(S.log.length, 
 /* Each tick: customers buy from stock automatically, prices drift */
 function tick(){
   if(!document.getElementById('tutModal').hidden) return;
-  S.day++;
+  S.dayMs = (S.dayMs||0) + TICK_MS;
+  if(S.dayMs >= DAY_MS){ S.day += Math.floor(S.dayMs/DAY_MS); S.dayMs %= DAY_MS; addLog('Day '+S.day+' begins'); }
   PHONES.forEach(p=>{
     const m = marketMult(p.id) * (0.9 + Math.random()*0.2);
     S.market[p.id] = Math.min(1.4, Math.max(0.7, m + (1-m)*0.15));
@@ -418,7 +419,7 @@ function render(){
   document.getElementById('money').textContent = fmt(S.money);
   document.getElementById('day').textContent = S.day;
   document.getElementById('stock').textContent = `${used()} / ${capacity()}`;
-  document.getElementById('rep').textContent = `▲ ~${demand()} customers/day`;
+  document.getElementById('rep').textContent = `▲ ~${demand()} customers/visit`;
   const chips = document.getElementById('chips'), gtabs = document.getElementById('gtabs');
   gtabs.style.display = chips.style.display = tab==='shop' ? '' : 'none';
   gtabs.innerHTML = GROUPS.map(g=>{ const lk = !grpUnlocked(g);
