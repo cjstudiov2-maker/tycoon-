@@ -171,24 +171,24 @@ const PHONES = [
   {id:'fold',  name:'Foldable X',      cat:'premium', tagline:'Premium Foldable', specs:['512GB','Snapdragon','120Hz Display'],c:['#4a4a52','#1a1a20'], s:['#2b1a6b','#8a5cff'], cost:900, price:1250, unlock:2, fold:true}
 ];
 const HEADPHONES = [
-  {id:'wired',  kind:'audio', emoji:'🎧', name:'Wired Earbuds',  cat:'budget',  tagline:'Budget Basics',     specs:['3.5mm','Mic','Tangle-free'],           c:['#7b8494','#3a404c'], s:['#1b2a40','#2d4a6b'], cost:8,    price:14},
-  {id:'btbuds', kind:'audio', emoji:'🎧', name:'Bluetooth Buds', cat:'budget',  tagline:'Budget Wireless',   specs:['BT 5.0','20h Battery','Case'],         c:['#7a8ea8','#33445c'], s:['#12304f','#2a6aa8'], cost:35,   price:58},
-  {id:'sport',  kind:'audio', emoji:'🎧', name:'Sport Neckband', cat:'mid',     tagline:'Mid-Range Active',  specs:['IPX5','30h Battery','Bass+'],          c:['#5fa89a','#2a4f48'], s:['#0b3b46','#19b3a6'], cost:70,   price:115},
-  {id:'anc',    kind:'audio', emoji:'🎧', name:'ANC Over-Ear',   cat:'mid',     tagline:'Mid-Range Comfort', specs:['Active ANC','40h Battery','Foldable'], c:['#6a6fa8','#2b2f58'], s:['#1a1f5c','#5a63e8'], cost:180,  price:290},
-  {id:'studio', kind:'audio', emoji:'🎧', name:'Studio Pro',     cat:'premium', tagline:'Premium Studio',    specs:['Hi-Res','Planar Driver','Leather'],    c:['#8a6a4a','#3a2a1a'], s:['#3a2208','#d08a2a'], cost:450,  price:700},
-  {id:'audio',  kind:'audio', emoji:'🎧', name:'Audiophile Max', cat:'premium', tagline:'High-End Flagship', specs:['Lossless','Spatial Audio','Titanium'], c:['#4a4a52','#1a1a20'], s:['#2b1a6b','#8a5cff'], cost:1100, price:1700}
+  {id:'wired',  kind:'audio', emoji:'🎧', name:'Wired Earbuds',  cat:'budget',  tagline:'Budget Basics',     specs:['3.5mm','Mic','Tangle-free'],           c:['#7b8494','#3a404c'], s:['#1b2a40','#2d4a6b'], cost:8,    price:12, lvMult:0.4},
+  {id:'btbuds', kind:'audio', emoji:'🎧', name:'Bluetooth Buds', cat:'budget',  tagline:'Budget Wireless',   specs:['BT 5.0','20h Battery','Case'],         c:['#7a8ea8','#33445c'], s:['#12304f','#2a6aa8'], cost:35,   price:50, lvMult:0.5},
+  {id:'sport',  kind:'audio', emoji:'🎧', name:'Sport Neckband', cat:'mid',     tagline:'Mid-Range Active',  specs:['IPX5','30h Battery','Bass+'],          c:['#5fa89a','#2a4f48'], s:['#0b3b46','#19b3a6'], cost:70,   price:98, lvMult:0.5},
+  {id:'anc',    kind:'audio', emoji:'🎧', name:'ANC Over-Ear',   cat:'mid',     tagline:'Mid-Range Comfort', specs:['Active ANC','40h Battery','Foldable'], c:['#6a6fa8','#2b2f58'], s:['#1a1f5c','#5a63e8'], cost:180,  price:250},
+  {id:'studio', kind:'audio', emoji:'🎧', name:'Studio Pro',     cat:'premium', tagline:'Premium Studio',    specs:['Hi-Res','Planar Driver','Leather'],    c:['#8a6a4a','#3a2a1a'], s:['#3a2208','#d08a2a'], cost:450,  price:620},
+  {id:'audio',  kind:'audio', emoji:'🎧', name:'Audiophile Max', cat:'premium', tagline:'High-End Flagship', specs:['Lossless','Spatial Audio','Titanium'], c:['#4a4a52','#1a1a20'], s:['#2b1a6b','#8a5cff'], cost:1100, price:1500}
 ];
 const TABLETS = [
-  {id:'kidtab', emoji:'📋', name:'Kids Tab',  cat:'budget',  tagline:'Budget Starter',   specs:['32GB','8" Screen','Rugged Case'],     c:['#d0708a','#6a2a3e'], s:['#4a1530','#e0568a'], cost:90,   price:150},
-  {id:'litetab',emoji:'📋', name:'Lite Tab',  cat:'budget',  tagline:'Budget Everyday',  specs:['64GB','10" Screen','Dual Speakers'],  c:['#7a8ea8','#33445c'], s:['#12304f','#2a6aa8'], cost:200,  price:330},
-  {id:'airtab', emoji:'📋', name:'Air Tab',   cat:'mid',     tagline:'Mid-Range Slim',   specs:['128GB','11" OLED','Stylus'],          c:['#5fa89a','#2a4f48'], s:['#0b3b46','#19b3a6'], cost:480,  price:780},
-  {id:'protab', emoji:'📋', name:'Pro Tab',   cat:'premium', tagline:'Premium Powerhouse',specs:['512GB','12.9" Mini-LED','Keyboard'], c:['#5a6a88','#1e2a44'], s:['#0a2a7a','#3a7bff'], cost:1000, price:1600}
+  {id:'kidtab', emoji:'📋', name:'Kids Tab',  cat:'budget',  tagline:'Budget Starter',   specs:['32GB','8" Screen','Rugged Case'],     c:['#d0708a','#6a2a3e'], s:['#4a1530','#e0568a'], cost:90,   price:128, lvMult:0.5},
+  {id:'litetab',emoji:'📋', name:'Lite Tab',  cat:'budget',  tagline:'Budget Everyday',  specs:['64GB','10" Screen','Dual Speakers'],  c:['#7a8ea8','#33445c'], s:['#12304f','#2a6aa8'], cost:200,  price:284, lvMult:0.5},
+  {id:'airtab', emoji:'📋', name:'Air Tab',   cat:'mid',     tagline:'Mid-Range Slim',   specs:['128GB','11" OLED','Stylus'],          c:['#5fa89a','#2a4f48'], s:['#0b3b46','#19b3a6'], cost:480,  price:670},
+  {id:'protab', emoji:'📋', name:'Pro Tab',   cat:'premium', tagline:'Premium Powerhouse',specs:['512GB','12.9" Mini-LED','Keyboard'], c:['#5a6a88','#1e2a44'], s:['#0a2a7a','#3a7bff'], cost:1000, price:1380}
 ];
 const LAPTOPS = [
-  {id:'netbook',emoji:'💻', name:'Netbook Go',      cat:'budget',  tagline:'Budget Portable',   specs:['128GB','11" HD','8h Battery'],       c:['#7b8494','#3a404c'], s:['#1b2a40','#2d4a6b'], cost:250,  price:400},
-  {id:'everyday',emoji:'💻',name:'Everyday Laptop', cat:'mid',     tagline:'Mid-Range Workhorse',specs:['512GB SSD','15" FHD','16GB RAM'],   c:['#6a6fa8','#2b2f58'], s:['#1a1f5c','#5a63e8'], cost:550,  price:880},
-  {id:'creator',emoji:'💻', name:'Creator Pro',     cat:'premium', tagline:'Premium Creator',   specs:['1TB SSD','16" 4K','Pro GPU'],        c:['#8a8f98','#3b3f47'], s:['#0a2a7a','#3a7bff'], cost:1300, price:2050},
-  {id:'gaming', emoji:'💻', name:'Gaming Beast',    cat:'premium', tagline:'Premium Gaming',    specs:['2TB SSD','240Hz','RTX Graphics'],    c:['#4a4a52','#1a1a20'], s:['#5a0a2a','#ff3a6a'], cost:2200, price:3500}
+  {id:'netbook',emoji:'💻', name:'Netbook Go',      cat:'budget',  tagline:'Budget Portable',   specs:['128GB','11" HD','8h Battery'],       c:['#7b8494','#3a404c'], s:['#1b2a40','#2d4a6b'], cost:250,  price:350, lvMult:0.5},
+  {id:'everyday',emoji:'💻',name:'Everyday Laptop', cat:'mid',     tagline:'Mid-Range Workhorse',specs:['512GB SSD','15" FHD','16GB RAM'],   c:['#6a6fa8','#2b2f58'], s:['#1a1f5c','#5a63e8'], cost:550,  price:760, lvMult:0.6},
+  {id:'creator',emoji:'💻', name:'Creator Pro',     cat:'premium', tagline:'Premium Creator',   specs:['1TB SSD','16" 4K','Pro GPU'],        c:['#8a8f98','#3b3f47'], s:['#0a2a7a','#3a7bff'], cost:1300, price:1760},
+  {id:'gaming', emoji:'💻', name:'Gaming Beast',    cat:'premium', tagline:'Premium Gaming',    specs:['2TB SSD','240Hz','RTX Graphics'],    c:['#4a4a52','#1a1a20'], s:['#5a0a2a','#ff3a6a'], cost:2200, price:2970}
 ];
 /* Categories shown as tabs. A group unlocks at store level `shop`; that upgrade needs every item of the previous group at Lv.10. */
 const GROUPS = [
