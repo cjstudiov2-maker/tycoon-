@@ -164,11 +164,11 @@ nav button.on svg{color:var(--cyan)}
 'use strict';
 /* ===== Data (extend these tables to add content) ===== */
 const PHONES = [
-  {id:'flip',  name:'Old Flip Phone', names:['Totorola TAC 900X','Totorola Stars','Dricsson T80','Totorola V80','Yanyo 350','Iyocera 1135','Damkung X326','LV 6000','Totorola VAZR','kokia 6620','Kony Dricsson Z55i','Elackmerry 5540'], img:'flip-phone-small.png',  cat:'budget',  tagline:'Budget Classic',   specs:['16MB','Keypad','Tough'],              c:['#8a8f98','#4b4f57'], s:['#1b2a40','#2d4a6b'], cost:20,  price:35,   unlock:0},
-  {id:'budget',name:'Budget Droid',    cat:'budget',  tagline:'Budget Value',     specs:['64GB','Octa-core','HD Display'],     c:['#6b7280','#2b3038'], s:['#12304f','#2a6aa8'], cost:60,  price:100,  unlock:0},
-  {id:'mid',   name:'Mid-Range Phone', cat:'mid',     tagline:'Mid-Range Power',  specs:['128GB','Tensor Chip','OLED Display'],c:['#6fa89a','#2f4f48'], s:['#0b3b46','#19b3a6'], cost:150, price:240,  unlock:0},
-  {id:'pro',   name:'Pro Smartphone',  cat:'premium', tagline:'Premium Flagship', specs:['256GB','Pro Chip','Titanium Build'], c:['#5a6a88','#1e2a44'], s:['#0a2a7a','#3a7bff'], cost:400, price:620,  unlock:1},
-  {id:'fold',  name:'Foldable X',      cat:'premium', tagline:'Premium Foldable', specs:['512GB','Snapdragon','120Hz Display'],c:['#4a4a52','#1a1a20'], s:['#2b1a6b','#8a5cff'], cost:900, price:1400, unlock:2, fold:true}
+  {id:'flip',  name:'Old Flip Phone', names:['Totorola TAC 900X','Totorola Stars','Dricsson T80','Totorola V80','Yanyo 350','Iyocera 1135','Damkung X326','LV 6000','Totorola VAZR','kokia 6620','Kony Dricsson Z55i','Elackmerry 5540'], img:'flip-phone-small.png',  cat:'budget',  tagline:'Budget Classic',   specs:['16MB','Keypad','Tough'],              c:['#8a8f98','#4b4f57'], s:['#1b2a40','#2d4a6b'], cost:20,  price:30,   lvMult:0.4, unlock:0},
+  {id:'budget',name:'Budget Droid',    cat:'budget',  tagline:'Budget Value',     specs:['64GB','Octa-core','HD Display'],     c:['#6b7280','#2b3038'], s:['#12304f','#2a6aa8'], cost:60,  price:88,   unlock:0},
+  {id:'mid',   name:'Mid-Range Phone', cat:'mid',     tagline:'Mid-Range Power',  specs:['128GB','Tensor Chip','OLED Display'],c:['#6fa89a','#2f4f48'], s:['#0b3b46','#19b3a6'], cost:150, price:210,  lvMult:0.5, unlock:0},
+  {id:'pro',   name:'Pro Smartphone',  cat:'premium', tagline:'Premium Flagship', specs:['256GB','Pro Chip','Titanium Build'], c:['#5a6a88','#1e2a44'], s:['#0a2a7a','#3a7bff'], cost:400, price:560,  unlock:1},
+  {id:'fold',  name:'Foldable X',      cat:'premium', tagline:'Premium Foldable', specs:['512GB','Snapdragon','120Hz Display'],c:['#4a4a52','#1a1a20'], s:['#2b1a6b','#8a5cff'], cost:900, price:1250, unlock:2, fold:true}
 ];
 const HEADPHONES = [
   {id:'wired',  kind:'audio', emoji:'🎧', name:'Wired Earbuds',  cat:'budget',  tagline:'Budget Basics',     specs:['3.5mm','Mic','Tangle-free'],           c:['#7b8494','#3a404c'], s:['#1b2a40','#2d4a6b'], cost:8,    price:14},
@@ -203,10 +203,10 @@ const SHOP_COSTS = {2:25000, 3:100000, 4:400000};
 const REQ_ITEM_LEVEL = 10;
 const CATS = [['store','Store','<path d="M6 8h12l-1 12H7L6 8zM9 8a3 3 0 0 1 6 0"/>'],['realestate','Real Estate','<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'],['transport','Transportation','<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'],['business','Business','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>']];
 const UPGRADES = [
-  {id:'storage',  name:'Storage Space', emoji:'📦', desc:'+10 max stock per phone', base:150, mult:1.6, max:20, perStore:20},
-  {id:'marketing',name:'Marketing',     emoji:'📣', desc:'More customers visit', base:200, mult:1.8, max:15},
-  {id:'haggle',   name:'Sales Skills',  emoji:'🤝', desc:'+4% sale price', base:250, mult:1.7, max:15},
-  {id:'supplier', name:'Supplier Deal', emoji:'🚚', desc:'-3% buy cost', base:300, mult:1.8, max:10},
+  {id:'storage',  name:'Storage Space', emoji:'📦', desc:'+10 max stock per item', base:200, mult:1.35, max:20, perStore:20},
+  {id:'marketing',name:'Marketing',     emoji:'📣', desc:'More customers visit (+1 every 2 levels)', base:300, mult:1.6, max:15},
+  {id:'haggle',   name:'Sales Skills',  emoji:'🤝', desc:'+2% sale price', base:400, mult:1.55, max:15},
+  {id:'supplier', name:'Supplier Deal', emoji:'🚚', desc:'-2% buy cost', base:500, mult:1.6, max:10},
   {id:'display',  name:'Shop Display',  emoji:'✨', desc:'Unlocks higher-tier phones', base:600, mult:3, max:2}
 ];
 /* Reputation: 100 sales = 1 point. Star i is full at `at` points; every 5 points earned while working on it queue `temp` one-time customers */
@@ -268,14 +268,14 @@ const lockMsg = g => {
 const capacity = () => stockMax() * unlocked().length;
 const used = () => Object.values(S.stock).reduce((a,b)=>a+b,0);
 const pLvl = id => S.lv[id] || 1;
-const levelCost = p => Math.round(p.cost * 3 * Math.pow(1.35, pLvl(p.id)-1));
-const levelBonus = p => 1 + 0.08 * (pLvl(p.id)-1);
+const levelCost = p => Math.round(p.cost * 3 * (p.lvMult||1) * Math.pow(1.3, pLvl(p.id)-1));
+const levelBonus = p => 1 + 0.06 * (pLvl(p.id)-1);
 const autoCost = p => p.cost * 40;
-const demand = () => 1 + Math.floor(lvl('marketing') * 0.8) + (lvl('marketing') ? 1 : 0);
+const demand = () => 1 + Math.floor(lvl('marketing') / 2);
 const tier = () => lvl('display');
 const marketMult = id => S.market[id] || 1;
-const buyCost = p => Math.max(1, Math.round(p.cost * marketMult(p.id) * (1 - 0.03*lvl('supplier'))));
-const sellPrice = p => Math.round(p.price * marketMult(p.id) * (1 + 0.04*lvl('haggle')) * levelBonus(p));
+const buyCost = p => Math.max(1, Math.round(p.cost * marketMult(p.id) * (1 - 0.02*lvl('supplier'))));
+const sellPrice = p => Math.round(p.price * marketMult(p.id) * (1 + 0.02*lvl('haggle')) * levelBonus(p));
 const maxLevel = u => u.perStore ? u.perStore * shopLevel() : u.max;
 const upCost = u => Math.round(u.base * Math.pow(u.mult, lvl(u.id)));
 const fmt = n => '$' + Math.round(n).toLocaleString();
