@@ -128,6 +128,11 @@ nav button.on{color:#fff;background:linear-gradient(180deg,#123a6e,#0b2547);bord
 nav button.on svg{color:var(--cyan)}
 .modal{position:fixed;inset:0;z-index:10;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px}
 .modal[hidden]{display:none}
+#devBtn{margin-left:8px;padding:4px 9px;min-height:0;font-size:.68rem;letter-spacing:.08em;border-radius:8px;background:#2a1a3f;border:1px solid #a066ff;color:#d4b3ff;box-shadow:none}
+.devgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modalbox .devgrid button{margin-top:0;padding:10px 6px;font-size:.78rem}
+.devgrid .wide{grid-column:1/3}
+.modalbox button.on{background:linear-gradient(#a066ff,#6a35d0)}
 .modalbox{width:100%;max-width:420px;max-height:88vh;overflow-y:auto;background:var(--grad-card);border:1px solid var(--cyan);border-radius:20px;padding:18px;box-shadow:0 0 30px #22b8f055}
 .modalbox h2{margin:0 0 10px;font-size:1.3rem}
 .modalbox h4{margin:12px 0 2px;color:var(--cyan)}
@@ -142,6 +147,7 @@ nav button.on svg{color:var(--cyan)}
 <header>
   <div class="logo">M</div>
   <div class="brand"><b>MY EMPIRE</b><span>SHOP TYCOON</span></div>
+  <button id="devBtn" onclick="openDev()">DEV</button>
   <div class="pills">
     <div class="pill"><span>DAY <b id="day">1</b></span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></div>
     <div class="pill"><span>STOCK <b id="stock">0 / 10</b></span><svg viewBox="0 0 24 24"><path d="M5 20v-6M11 20V8M17 20V4"/></svg></div>
@@ -158,6 +164,8 @@ nav button.on svg{color:var(--cyan)}
 <nav id="nav"></nav>
 <div id="tutModal" class="modal" hidden><div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
   <h2 id="tutTitle">How to Play</h2><div id="tutBody"></div><button onclick="closeTutorial()">CLOSE</button></div></div>
+<div id="devModal" class="modal" hidden><div class="modalbox" role="dialog" aria-modal="true">
+  <h2>🛠 Developer Mode</h2><p id="devInfo" style="margin-bottom:10px"></p><div class="devgrid" id="devGrid"></div><button onclick="closeDev()">CLOSE</button></div></div>
 <div id="toast"></div>
 
 <script>
@@ -537,13 +545,36 @@ function toast(m){
   const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show');
   clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove('show'), 3500);
 }
+/* ===== Developer mode: shortcuts for testing ===== */
+const DEV_ACTIONS = [
+  ['+$10K',()=>{S.money+=1e4}],['+$1M',()=>{S.money+=1e6}],
+  ['Fill all stock',()=>{ unlocked().forEach(p=>S.stock[p.id]=stockMax()); }],['Empty stock',()=>{S.stock={}}],
+  ['All items Lv.10',()=>{ ITEMS.forEach(p=>S.lv[p.id]=Math.max(pLvl(p.id),REQ_ITEM_LEVEL)); }],['All items Lv.50',()=>{ ITEMS.forEach(p=>S.lv[p.id]=50); }],
+  ['Unlock all stores',()=>{ S.shop=4; S.up.display=2; }],['Max upgrades',()=>{ S.shop=4; UPGRADES.forEach(u=>S.up[u.id]=maxLevel(u)); }],
+  ['Auto Stock: all',()=>{ ITEMS.forEach(p=>{ if(pLvl(p.id)>=AUTO_LEVEL) S.auto[p.id]=true; }); }],['Skip 1 day',()=>{ S.day++; payBills(); }],
+  ['+1,000 sales',()=>{ S.sold+=1000; awardRep(); }],['+100 temp customers',()=>{ S.tempQ=MAX_TEMP_QUEUE; }],
+  ['Pay bills now',()=>{ payBills(); }],['Run 10 ticks',()=>{ for(let i=0;i<10;i++) tick(); }],
+  ['Reset tutorial',()=>{ S.tut=false; }]
+];
+function openDev(){ renderDev(); document.getElementById('devModal').hidden = false; }
+function closeDev(){ document.getElementById('devModal').hidden = true; }
+function devDo(i){ DEV_ACTIONS[i][1](); render(); save(); renderDev(); }
+function devSetSpeed(n){ devSpeed = n; startTick(); renderDev(); }
+function renderDev(){
+  document.getElementById('devInfo').textContent = `Cash ${fmt(S.money)} · Day ${S.day} · Store Lv.${shopLevel()} · Speed x${devSpeed}`;
+  document.getElementById('devGrid').innerHTML = DEV_ACTIONS.map(([l],i)=>`<button onclick="devDo(${i})">${l}</button>`).join('') +
+    [1,10,50].map(n=>`<button class="${devSpeed===n?'on':''}" onclick="devSetSpeed(${n})">Speed x${n}</button>`).join('') +
+    `<button class="wide" onclick="resetGame();renderDev()">Reset game</button>`;
+}
 function resetGame(){
   if(confirm('Erase all progress and start over?')){ S = fresh(); save(); render(); }
 }
 
 render();
 if(!S.tut) showTutorial();
-setInterval(tick, TICK_MS);
+let devSpeed = 1, tickTimer = null;
+function startTick(){ clearInterval(tickTimer); tickTimer = setInterval(tick, TICK_MS/devSpeed); }
+startTick();
 setInterval(save, AUTOSAVE_MS);
 window.addEventListener('pagehide', save);
 window.addEventListener('beforeunload', save);
