@@ -360,7 +360,7 @@ function tick(){
     S.market[p.id] = Math.min(1.15, Math.max(0.85, m + (1-m)*0.15));
   });
   ITEMS.forEach(p=>{
-    if(!S.auto[p.id] || !isUnlocked(p)) return;
+    if(!S.auto[p.id] || !isUnlocked(p) || pLvl(p.id)<AUTO_LEVEL) return;
     const c = buyCost(p);
     const q = Math.min(AUTO_BATCH, stockMax()-(S.stock[p.id]||0), Math.floor(S.money/c));
     if(q>0){ S.money -= c*q; S.stock[p.id] = (S.stock[p.id]||0)+q; }
@@ -549,13 +549,21 @@ function toast(m){
 const DEV_ACTIONS = [
   ['+$10K',()=>{S.money+=1e4}],['+$1M',()=>{S.money+=1e6}],
   ['Fill all stock',()=>{ unlocked().forEach(p=>S.stock[p.id]=stockMax()); }],['Empty stock',()=>{S.stock={}}],
-  ['All items Lv.10',()=>{ ITEMS.forEach(p=>S.lv[p.id]=Math.max(pLvl(p.id),REQ_ITEM_LEVEL)); }],['All items Lv.50',()=>{ ITEMS.forEach(p=>S.lv[p.id]=50); }],
-  ['Unlock all stores',()=>{ S.shop=4; S.up.display=2; }],['Max upgrades',()=>{ S.shop=4; UPGRADES.forEach(u=>S.up[u.id]=maxLevel(u)); }],
-  ['Auto Stock: all',()=>{ ITEMS.forEach(p=>{ if(pLvl(p.id)>=AUTO_LEVEL) S.auto[p.id]=true; }); }],['Skip 1 day',()=>{ S.day++; payBills(); }],
-  ['+1,000 sales',()=>{ S.sold+=1000; awardRep(); }],['+100 temp customers',()=>{ S.tempQ=MAX_TEMP_QUEUE; }],
+  ['All items Lv.1',()=>devLevels(1)],['All items Lv.10',()=>devLevels(10)],['All items Lv.50',()=>devLevels(50)],['All items -1',()=>devLevels(null,-1)],['All items +1',()=>devLevels(null,1)],
+  ['Unlock all stores',()=>{ S.shop=4; S.up.display=2; }],['Lock stores (Lv.1)',()=>{ S.shop=1; S.up.display=0; devClampUpgrades(); }],['Max upgrades',()=>{ S.shop=4; UPGRADES.forEach(u=>S.up[u.id]=maxLevel(u)); }],['Reset upgrades',()=>{ S.up={}; S.shop=1; }],
+  ['Auto Stock: all on',()=>{ ITEMS.forEach(p=>{ if(pLvl(p.id)>=AUTO_LEVEL) S.auto[p.id]=true; }); }],['Auto Stock: all off',()=>{ S.auto={}; }],['Skip 1 day',()=>{ S.day++; payBills(); }],
+  ['+1,000 sales',()=>{ S.sold+=1000; awardRep(); }],['Fill temp queue',()=>{ S.tempQ=MAX_TEMP_QUEUE; }],['Clear temp queue',()=>{ S.tempQ=0; }],['Reset sales/rep',()=>{ S.sold=0; S.repAwarded=0; S.tempQ=0; }],
   ['Pay bills now',()=>{ payBills(); }],['Run 10 ticks',()=>{ for(let i=0;i<10;i++) tick(); }],
   ['Reset tutorial',()=>{ S.tut=false; }]
 ];
+/* Set every item to level `n`, or shift by `d`; Auto Stock is revoked for items that fall below its required level */
+function devLevels(n, d){
+  ITEMS.forEach(p=>{
+    S.lv[p.id] = Math.max(1, n!=null ? n : pLvl(p.id)+d);
+    if(S.lv[p.id] < AUTO_LEVEL) delete S.auto[p.id];
+  });
+}
+function devClampUpgrades(){ UPGRADES.forEach(u=>{ if(lvl(u.id)>maxLevel(u)) S.up[u.id]=maxLevel(u); }); }
 function openDev(){ renderDev(); document.getElementById('devModal').hidden = false; }
 function closeDev(){ document.getElementById('devModal').hidden = true; }
 function devDo(i){ DEV_ACTIONS[i][1](); render(); save(); renderDev(); }
